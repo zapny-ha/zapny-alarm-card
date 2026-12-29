@@ -1,5 +1,5 @@
 {
-  "name": "ZAPNY Alarm Card",
-  "render_readme": true,
-  "filename": "zapny-alarm-card.js"
+  "name": "Zapny Alarm Card",
+  "filename": "zapny-alarm-card.js",
+  "homeassistant": "2025.7.0"
 }
