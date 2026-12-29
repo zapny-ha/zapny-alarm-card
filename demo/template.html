@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zapny Alarm Card – demo</title>
+<meta name="claude:search" content="Interactive demo of a Home Assistant alarm keypad card with switchable styles (Jablotron, Inim, Ring, LCD, retro rotary dial). Change key size, spacing, colors, dark or light theme and logo live, and watch arming, entry delay, disarming and triggered siren states on a simulated alarm.">
+<style>
+:root{color-scheme:dark light}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Roboto,sans-serif;background:#0F1B2D;color:#F8FAFC}
+body.light{background:#F8FAFC;color:#0F1B2D}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+header{padding:14px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;border-bottom:1px solid rgba(127,127,127,.25)}
+header h1{font-size:18px;margin:0}header small{opacity:.6}
+nav{margin-left:auto;display:flex;gap:6px}
+nav button,.btn{background:rgba(127,127,127,.18);border:1px solid rgba(127,127,127,.35);color:inherit;border-radius:8px;padding:7px 12px;cursor:pointer;font:inherit}
+nav button.on,.btn.on{background:#FFB400;border-color:#FFB400;color:#0F1B2D;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #FFB400;outline-offset:2px}
+main{padding:20px;display:grid;grid-template-columns:minmax(340px,1.25fr) minmax(340px,1fr);gap:24px;max-width:1400px;margin:0 auto}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.panel{background:rgba(127,127,127,.12);border-radius:14px;padding:16px;margin-bottom:16px}
+.panel h2{font-size:14px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.6px;opacity:.7}
+.row{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}
+.row>span{flex:0 0 130px;opacity:.85}.row input[type=range]{flex:1}.row b{width:30px;text-align:right}
+select,input[type=text]{flex:1;background:rgba(127,127,127,.15);color:inherit;border:1px solid rgba(127,127,127,.4);border-radius:8px;padding:6px;font:inherit}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.log{font:12px ui-monospace,monospace;max-height:170px;overflow:auto;opacity:.9}
+.log div{padding:2px 0;border-bottom:1px dashed rgba(127,127,127,.25)}
+.hint{font-size:12px;opacity:.65;line-height:1.5}
+.stage{position:sticky;top:10px;align-self:start}
+.stage .host{display:flex;justify-content:center}
+#gallery{display:none;padding:20px;max-width:1300px;margin:0 auto}
+#gallery .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px;justify-items:center}
+#gallery h3{margin:0 0 6px;text-align:center;font-size:14px;opacity:.75}
+#galGrid zapny-alarm-card{width:340px}
+code{background:rgba(127,127,127,.25);padding:1px 5px;border-radius:4px}
+pre{white-space:pre-wrap;font-size:12px;margin:0}
+</style></head><body>
+<header><img src="{{LOGO}}" alt="" width="36" height="36"><h1>Zapny Alarm Card <small>demo v0.1 · simulované entity, nič sa neposiela do reálneho alarmu</small></h1>
+<nav><button id="tabMain" class="on">Karta a nastavenia</button><button id="tabGal">Galéria štýlov</button></nav></header>
+
+<main id="main">
+ <div class="stage"><div class="host" id="host" style="width:100%"></div>
+  <p class="hint" style="text-align:center">Kód na odistenie: <code>1234</code> · ⚙ v rohu karty (iba keď je odistený) otvorí nastavenia priamo v karte.</p></div>
+ <div>
+  <div class="panel"><h2>Scenáre (čo sa deje s alarmom)</h2>
+   <div class="chips">
+    <button class="btn" data-sc="away">Zabezpečiť – Preč (exit delay 5 s)</button>
+    <button class="btn" data-sc="home">Zabezpečiť – Doma</button>
+    <button class="btn" data-sc="night">Zabezpečiť – Noc</button>
+    <button class="btn" data-sc="intrusion">Simulovať vlámanie (senzor)</button>
+    <button class="btn" data-sc="disarm">Odistiť kódom 1234</button>
+    <button class="btn" data-sc="auto">▶ Automatická ukážka</button>
+   </div>
+   <p class="hint">Ručne: zadaj kód na klávesnici a stlač <b>Preč / Doma / Noc</b> alebo <b>Odistiť</b>. Panic tlačidlo (iba v odistenom stave) treba podržať ~1,2 s – spustí sirénu okamžite.</p>
+  </div>
+  <div class="panel"><h2> Vzhľad (live)</h2>
+   <div class="row"><span>Štýl klávesnice</span><select id="preset"></select></div>
+   <div class="row"><span>Téma</span><select id="theme"><option value="auto">Auto (podľa témy HA)</option><option value="dark">Tmavá</option><option value="light">Svetlá</option></select></div>
+   <div class="row"><span>Téma Home Assistant (simulácia)</span><select id="hatheme"><option value="dark">Tmavá</option><option value="light">Svetlá</option></select></div>
+   <div class="row"><span>Šírka bunky dashboardu (panel mód)</span><input type="range" id="card_w" min="300" max="1100" value="420"><b></b></div>
+   <div class="row"><span>Šírka karty (0 = auto)</span><input type="range" id="width" min="0" max="1100" value="0"><b></b></div>
+   <div class="row"><span>Zobraziť názov karty</span><input type="checkbox" id="show_name" checked></div>
+   <div class="row"><span>Zarovnanie karty</span><select id="align"><option value="center">Na stred</option><option value="left">Vľavo</option><option value="right">Vpravo</option></select></div>
+   <div class="row"><span>Rozloženie</span><select id="layout"><option value="vertical">Zvislé</option><option value="horizontal">Vodorovné (na šírku)</option><option value="auto">Auto (podľa šírky karty)</option></select></div>
+   <div class="row"><span>Roztiahnuť klávesnicu</span><input type="checkbox" id="fill"></div>
+   <div class="row"><span>Šírka kláves</span><input type="range" id="key_width" min="36" max="240"><b></b></div>
+   <div class="row"><span>Veľkosť kláves</span><input type="range" id="key_size" min="36" max="110"><b></b></div>
+   <div class="row"><span>Vzdialenosť kláves</span><input type="range" id="key_gap" min="0" max="30"><b></b></div>
+   <div class="row"><span>Veľkosť číslic</span><input type="range" id="digit_size" min="12" max="48"><b></b></div>
+   <div class="row"><span>Zaoblenie kláves</span><input type="range" id="key_radius" min="0" max="50"><b></b></div>
+   <div class="row"><span>Logo</span><select id="logo"><option value="none">Bez loga</option><option value="zapny">ZAPNY</option><option value="alarmo">Alarmo</option><option value="konnected">Konnected</option><option value="homeassistant">Home Assistant</option><option value="custom">Vlastné (URL)</option></select></div>
+   <div class="row"><span>Zobrazené režimy</span><div class="chips" id="modeBox"></div></div>
+   <div class="row"><span>Režimy zariadenia</span><div class="chips" id="devBox"></div></div>
+   <p class="hint" style="margin:0 0 4px">„Režimy zariadenia" simulujú <code>supported_features</code> alarmu – karta nikdy nezobrazí režim, ktorý entita nepodporuje. „Zobrazené režimy" je výber v karte (<code>modes:</code>).</p>
+   <div class="row" id="logoUrlRow" style="display:none"><span>URL loga</span><input type="text" id="logo_url" placeholder="https://…/logo.svg"></div>
+   <div class="row"><span>Farby</span><div class="chips" id="colors"></div></div>
+   <div class="row"><button class="btn" id="resetColors">Obnoviť farby</button><button class="btn" id="resetAll">Obnoviť preset</button></div>
+  </div>
+  <div class="panel"><h2> YAML pre Lovelace</h2><pre id="yaml"></pre></div>
+  <div class="panel"><h2> Volania služieb (event log)</h2><div class="log" id="log"></div></div>
+  <p class="hint">Logá ZAPNY, Alarmo, Konnected a Home Assistant sú reálne (zdroje a licencie v <code>dist/logos/README.md</code>), ich ochranné známky patria vlastníkom. Vlastné logo: <code>logo: custom</code> + <code>logo_url</code>.</p>
+ </div>
+</main>
+<section id="gallery"><div class="row" style="justify-content:center"><button class="btn" id="galTheme">Prepnúť tmavý/svetlý</button></div><div class="grid" id="galGrid"></div></section>
+
+<script>
+/*CARD*/
+</script>
+<script>
+(function(){
+const PRESETS = window.ZAPNY_ALARM_PRESETS;
+const $ = (s)=>document.querySelector(s);
+const logEl = $("#log");
+function log(m){const d=document.createElement("div");d.textContent=new Date().toLocaleTimeString()+"  "+m;logEl.prepend(d);while(logEl.children.length>40)logEl.lastChild.remove();}
+
+/* ---- mock alarm_control_panel ---- */
+class MockAlarm{
+  constructor(entity,{logging}={}){this.entity=entity;this.logging=logging;this.state="disarmed";this.target=null;this.timer=null;this.dark=true;this.features=1|2|4|8|32;this.cards=[];
+    this.hass={states:{},themes:{darkMode:true},language:"sk",callService:(d,s,data)=>this.service(d,s,data)};this.push();}
+  attrs(){return{friendly_name:"Domáci alarm",supported_features:this.features,code_format:"number",code_arm_required:true}}
+  push(){this.hass={...this.hass,states:{[this.entity]:{state:this.state,attributes:this.attrs()}},themes:{darkMode:this.dark}};this.cards.forEach(c=>c.hass=this.hass);}
+  set(s){this.state=s;this.push();}
+  later(ms,fn){clearTimeout(this.timer);this.timer=setTimeout(fn,ms);}
+  service(domain,svc,data){
+    if(this.logging)log(domain+"."+svc+" "+JSON.stringify(data));
+    const code=data.code;
+    if(domain==="siren"){this.set("triggered");return;}
+    if(svc.startsWith("alarm_arm_")){
+      if(code!=="1234"){this.logging&&log("✗ chybný kód – odmietnuté");this.reject();return;}
+      const mode=svc.replace("alarm_arm_","");const tgt="armed_"+mode;this.set("arming");
+      this.later(mode==="away"?5000:2000,()=>this.set(tgt));
+    } else if(svc==="alarm_disarm"){
+      if(code!=="1234"){this.logging&&log("✗ chybný kód – odmietnuté");this.reject();return;}
+      clearTimeout(this.timer);this.set("disarmed");
+    } else if(svc==="alarm_trigger"){clearTimeout(this.timer);this.set("triggered");}
+  }
+  reject(){this.cards.forEach(c=>c._flashDisplay&&c._flashDisplay());}
+  intrusion(){ if(!this.state.startsWith("armed"))return; this.set("pending"); this.later(7000,()=>this.set("triggered")); }
+}
+function makeCard(mock,config){const el=document.createElement("zapny-alarm-card");el.setConfig({entity:mock.entity,...config});el.hass=mock.hass;mock.cards.push(el);return el;}
+
+/* ---- main card ---- */
+const mock=new MockAlarm("alarm_control_panel.domaci_alarm",{logging:true});
+let haDark=true;
+const cfg={preset:"zapny",theme:"auto",logo:"zapny",colors:{},name:"Domáci alarm",language:"sk"};
+const MODES=[["arm_away","Preč",2],["arm_home","Doma",1],["arm_night","Noc",4],["arm_vacation","Dovolenka",32],["arm_custom_bypass","Vlastný",16]];
+const KEYS=["width","key_size","key_width","key_gap","digit_size","key_radius"];
+let cardW=420;
+let card;
+/* Simulates the CSS variables a Home Assistant theme provides to cards. */
+function applyHA(el,dark){const v=dark?{"--card-background-color":"#1c1c1c","--primary-text-color":"#e1e1e1","--secondary-text-color":"#9b9b9b","--secondary-background-color":"#282828","--divider-color":"rgba(225,225,225,.2)","--ha-card-border-radius":"12px"}:{"--card-background-color":"#ffffff","--primary-text-color":"#212121","--secondary-text-color":"#727272","--secondary-background-color":"#e5e5e5","--divider-color":"rgba(0,0,0,.12)","--ha-card-border-radius":"12px"};
+  Object.entries(v).forEach(([k,x])=>el.style.setProperty(k,x));el.style.setProperty("--error-color","#db4437");el.style.setProperty("--warning-color","#ffa600");el.style.setProperty("--disabled-text-color",dark?"#6f6f6f":"#bdbdbd");}
+function clearUser(){try{localStorage.removeItem("zapny-alarm-card:"+mock.entity)}catch(e){}}
+function rebuild(){
+  clearUser();
+  const old=card;card=makeCard(mock,cfg);
+  if(old){mock.cards=mock.cards.filter(c=>c!==old);old.replaceWith(card);}else $("#host").appendChild(card);
+  card.style.display="block";card.style.width=cardW+"px";card.style.maxWidth="100%";
+  $("#yaml").textContent=yaml();
+}
+function yaml(){
+  const dev=MODES.filter(m=>mock.features&m[2]).map(m=>m[0]);
+  const L=["type: custom:zapny-alarm-card","entity: alarm_control_panel.domaci_alarm","name: "+cfg.name,"preset: "+cfg.preset,"theme: "+cfg.theme];
+  if(cfg.show_name===false)L.push("show_name: false");
+  if(cfg.align&&cfg.align!=="center")L.push("align: "+cfg.align);
+  if(cfg.layout&&cfg.layout!=="vertical")L.push("layout: "+cfg.layout);
+  if(cfg.fill)L.push("fill: true");
+  KEYS.forEach(k=>{if(cfg[k]!=null&&!(k==="width"&&!cfg[k]))L.push(k+": "+cfg[k]);});
+  if(cfg.modes)L.push("modes: ["+cfg.modes.filter(m=>dev.includes(m)).join(", ")+"]");
+  if(cfg.logo&&cfg.logo!=="none"){L.push("logo: "+cfg.logo);if(cfg.logo==="custom")L.push("logo_url: "+(cfg.logo_url||"/local/logo.svg"));}
+  const c=Object.entries(cfg.colors||{});if(c.length){L.push("colors:");c.forEach(([k,v])=>L.push("  "+k+": '"+v+"'"));}
+  L.push("panic: disarmed","settings: true");return L.join("\n");
+}
+const ps=$("#preset");Object.entries(PRESETS).forEach(([k,v])=>ps.add(new Option(v.label,k)));
+function syncUI(){
+  ps.value=cfg.preset;$("#theme").value=cfg.theme;$("#logo").value=cfg.logo;$("#logoUrlRow").style.display=cfg.logo==="custom"?"flex":"none";
+  KEYS.forEach(k=>{const i=$("#"+k);i.value=cfg[k]!=null?cfg[k]:(k==="width"?0:k==="key_width"?(cfg.key_size!=null?cfg.key_size:PRESETS[cfg.preset].defaults.key_size):PRESETS[cfg.preset].defaults[k]);i.nextElementSibling.textContent=i.value;});
+  $("#align").value=cfg.align||"center";$("#show_name").checked=cfg.show_name!==false;$("#layout").value=cfg.layout||"vertical";$("#fill").checked=!!cfg.fill;$("#card_w").value=cardW;$("#card_w").nextElementSibling.textContent=cardW+"px";
+  const P=PRESETS[cfg.preset];const dk=cfg.theme==="auto"?haDark:cfg.theme==="dark";
+  const pal=(P.ha&&cfg.theme==="auto")?P.ha(dk):(dk?P.dark:P.light);
+  const hx=v=>/^#[0-9a-f]{6}$/i.test(v)?v:((v.match(/#[0-9a-f]{6}/i)||["#888888"])[0]);
+  const map={background:hx(pal.bg),key:hx(pal.key),key_text:hx(pal.fg),accent:hx(pal.accent),display:hx(pal.display)};
+  const names={background:"Pozadie",key:"Kláves",key_text:"Číslice",accent:"Akcent",display:"Displej"};
+  const box=$("#colors");box.innerHTML="";
+  Object.keys(map).forEach(k=>{const l=document.createElement("label");l.style.cssText="display:flex;flex-direction:column;align-items:center;font-size:10px";
+    const i=document.createElement("input");i.type="color";i.value=(cfg.colors&&cfg.colors[k])||map[k];i.style.cssText="width:36px;height:26px;border:none;background:none;padding:0";
+    i.oninput=()=>{cfg.colors={...cfg.colors,[k]:i.value};rebuild();};l.append(i,names[k]);box.append(l);});
+  const mk=(box,isOn,toggle)=>{box.innerHTML="";MODES.forEach(m=>{const l=document.createElement("label");l.style.cssText="display:flex;gap:4px;font-size:12px;align-items:center";const c=document.createElement("input");c.type="checkbox";c.checked=isOn(m);c.onchange=()=>toggle(m,c.checked);l.append(c,m[1]);box.append(l);});};
+  const devOn=m=>!!(mock.features&m[2]);
+  mk($("#devBox"),devOn,(m,on)=>{mock.features=on?mock.features|m[2]:mock.features&~m[2];syncUI();mock.push();rebuild();});
+  mk($("#modeBox"),m=>devOn(m)&&(!cfg.modes||cfg.modes.includes(m[0])),(m,on)=>{const cur=cfg.modes||MODES.filter(devOn).map(x=>x[0]);cfg.modes=MODES.map(x=>x[0]).filter(k=>k===m[0]?on:cur.includes(k));rebuild();});
+  $("#hatheme").value=haDark?"dark":"light";
+  mock.dark=haDark;mock.push();applyHA($("#host"),haDark);
+  document.body.classList.toggle("light",!haDark);
+}
+ps.onchange=()=>{cfg.preset=ps.value;KEYS.forEach(k=>delete cfg[k]);cfg.colors={};syncUI();rebuild();};
+$("#theme").onchange=e=>{cfg.theme=e.target.value;syncUI();rebuild();};
+$("#hatheme").onchange=e=>{haDark=e.target.value==="dark";cfg.colors=cfg.colors;syncUI();rebuild();};
+KEYS.forEach(k=>{$("#"+k).oninput=e=>{cfg[k]=Number(e.target.value);e.target.nextElementSibling.textContent=(k==="width"&&!cfg[k])?"auto":e.target.value;rebuild();$("#yaml").textContent=yaml();};});
+$("#show_name").onchange=e=>{cfg.show_name=e.target.checked;rebuild();};
+$("#align").onchange=e=>{cfg.align=e.target.value;rebuild();};
+$("#layout").onchange=e=>{cfg.layout=e.target.value;if(cfg.layout==="horizontal"&&cardW<560){cardW=720;}rebuild();syncUI();};
+$("#fill").onchange=e=>{cfg.fill=e.target.checked;rebuild();};
+$("#card_w").oninput=e=>{cardW=Number(e.target.value);e.target.nextElementSibling.textContent=cardW+"px";card.style.width=cardW+"px";};
+$("#logo").onchange=e=>{cfg.logo=e.target.value;if(cfg.logo==="custom"&&!cfg.logo_url){cfg.logo_url="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40"><rect width="120" height="40" rx="8" fill="#8e44ad"/><text x="60" y="26" font-size="16" fill="#fff" text-anchor="middle" font-family="sans-serif" font-weight="700">MOJE LOGO</text></svg>');$("#logo_url").value="";}syncUI();rebuild();};
+$("#logo_url").oninput=e=>{cfg.logo_url=e.target.value||cfg.logo_url;rebuild();};
+$("#resetColors").onclick=()=>{cfg.colors={};syncUI();rebuild();};
+$("#resetAll").onclick=()=>{KEYS.forEach(k=>delete cfg[k]);cfg.colors={};syncUI();rebuild();};
+
+/* ---- scenarios ---- */
+function typeCode(code,then){mock.cards[0]._code="";let i=0;const t=setInterval(()=>{if(i<code.length){card._press(code[i++]);}else{clearInterval(t);setTimeout(then,350);}},180);}
+const sc={
+  away:()=>typeCode("1234",()=>card._arm("away")),
+  home:()=>typeCode("1234",()=>card._arm("home")),
+  night:()=>typeCode("1234",()=>card._arm("night")),
+  intrusion:()=>mock.intrusion(),
+  disarm:()=>typeCode("1234",()=>card._disarm()),
+};
+document.querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>{
+  const k=b.dataset.sc;if(k==="auto")return auto();
+  if((k==="away"||k==="home"||k==="night")&&mock.state!=="disarmed"){log("najprv odistiť");return;}
+  if(k==="disarm"&&mock.state==="disarmed"){log("už je odistený");return;}
+  sc[k]();});
+function auto(){
+  if(mock.state!=="disarmed"){sc.disarm();setTimeout(auto,2500);return;}
+  log("▶ auto: zabezpečenie");sc.away();
+  setTimeout(()=>{log("▶ auto: vlámanie");mock.intrusion();},9500);
+  setTimeout(()=>{log("▶ auto: odistenie počas oneskorenia");},13000);
+  setTimeout(()=>{if(mock.state==="pending"){sc.disarm();}},14000);
+  setTimeout(()=>{log("▶ auto: panic");card._panic();},19500);
+  setTimeout(()=>{if(mock.state==="triggered")sc.disarm();},23500);
+}
+
+/* ---- gallery ---- */
+const gal=[];let galDark=true;
+function buildGallery(){
+  const g=$("#galGrid");g.innerHTML="";gal.length=0;applyHA(g,galDark);
+  Object.entries(PRESETS).forEach(([k,v],i)=>{
+    const m=new MockAlarm("alarm_control_panel.gal_"+k);m.dark=galDark;m.push();
+    try{localStorage.removeItem("zapny-alarm-card:"+m.entity)}catch(e){}
+    const logos=["zapny","alarmo","konnected","homeassistant","zapny","alarmo"];
+    const c=makeCard(m,{preset:k,theme:"auto",name:v.label,language:"sk",logo:logos[i%logos.length],panic:"never"});
+    const w=document.createElement("div");w.innerHTML="<h3>"+v.label+"</h3>";w.append(c);g.append(w);
+    if(i%2===1)setTimeout(()=>m.set("armed_away"),0);
+    if(i===2)setTimeout(()=>m.set("triggered"),0);
+    if(i===4)setTimeout(()=>m.set("arming"),0);
+  });
+}
+$("#galTheme").onclick=()=>{galDark=!galDark;document.body.classList.toggle("light",!galDark);buildGallery();};
+$("#tabMain").onclick=()=>{$("#main").style.display="";$("#gallery").style.display="none";$("#tabMain").classList.add("on");$("#tabGal").classList.remove("on");document.body.classList.toggle("light",cfg.theme==="light");};
+$("#tabGal").onclick=()=>{$("#main").style.display="none";$("#gallery").style.display="block";$("#tabGal").classList.add("on");$("#tabMain").classList.remove("on");galDark=haDark;document.body.classList.toggle("light",!galDark);buildGallery();};
+
+syncUI();rebuild();
+})();
+</script></body></html>
