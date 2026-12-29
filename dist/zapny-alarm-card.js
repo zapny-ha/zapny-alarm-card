@@ -23,7 +23,7 @@ const I18N = {
     digit_size: "Digit size", key_radius: "Key roundness", colors: "Colors",
     reset: "Reset", copy_yaml: "Copy YAML", copied: "Copied!", close: "Close",
     background: "Background", key: "Key", key_text: "Digits", accent: "Accent", display: "Display",
-    modes: "Arm modes", layout: "Layout", layout_vertical: "Vertical", layout_horizontal: "Horizontal (wide)", layout_auto: "Auto (by width)", fill: "Stretch keypad to full width", key_width: "Key width",
+    modes: "Arm modes", card_width: "Card width (0 = auto)", align: "Alignment", align_left: "Left", align_center: "Center", align_right: "Right", layout: "Layout", layout_vertical: "Vertical", layout_horizontal: "Horizontal (wide)", layout_auto: "Auto (by width)", fill: "Stretch keypad to full width", key_width: "Key width",
     settings_hint: "Settings are only available while the alarm is disarmed.",
   },
   sk: {
@@ -39,7 +39,7 @@ const I18N = {
     digit_size: "Veľkosť číslic", key_radius: "Zaoblenie kláves", colors: "Farby",
     reset: "Obnoviť", copy_yaml: "Kopírovať YAML", copied: "Skopírované!", close: "Zavrieť",
     background: "Pozadie", key: "Kláves", key_text: "Číslice", accent: "Akcent", display: "Displej",
-    modes: "Režimy", layout: "Rozloženie", layout_vertical: "Zvislé", layout_horizontal: "Vodorovné (na šírku)", layout_auto: "Auto (podľa šírky)", fill: "Roztiahnuť klávesnicu na celú šírku", key_width: "Šírka kláves",
+    modes: "Režimy", card_width: "Šírka karty (0 = auto)", align: "Zarovnanie", align_left: "Vľavo", align_center: "Na stred", align_right: "Vpravo", layout: "Rozloženie", layout_vertical: "Zvislé", layout_horizontal: "Vodorovné (na šírku)", layout_auto: "Auto (podľa šírky)", fill: "Roztiahnuť klávesnicu na celú šírku", key_width: "Šírka kláves",
     settings_hint: "Nastavenia sú dostupné iba keď je alarm odistený.",
   },
   cs: {
@@ -55,7 +55,7 @@ const I18N = {
     digit_size: "Velikost číslic", key_radius: "Zaoblení kláves", colors: "Barvy",
     reset: "Obnovit", copy_yaml: "Kopírovat YAML", copied: "Zkopírováno!", close: "Zavřít",
     background: "Pozadí", key: "Klávesa", key_text: "Číslice", accent: "Akcent", display: "Displej",
-    modes: "Režimy", layout: "Rozložení", layout_vertical: "Svislé", layout_horizontal: "Vodorovné (naležato)", layout_auto: "Auto (podle šířky)", fill: "Roztáhnout klávesnici na celou šířku", key_width: "Šířka kláves",
+    modes: "Režimy", card_width: "Šířka karty (0 = auto)", align: "Zarovnání", align_left: "Vlevo", align_center: "Na střed", align_right: "Vpravo", layout: "Rozložení", layout_vertical: "Svislé", layout_horizontal: "Vodorovné (naležato)", layout_auto: "Auto (podle šířky)", fill: "Roztáhnout klávesnici na celou šířku", key_width: "Šířka kláves",
     settings_hint: "Nastavení jsou dostupná jen když je alarm odjištěn.",
   },
 };
@@ -123,7 +123,7 @@ const MODE_ORDER = ["arm_away", "arm_home", "arm_night", "arm_vacation", "arm_cu
 const TRIGGER_FEATURE = 8;
 const ARMED_STATES = ["armed_home", "armed_away", "armed_night", "armed_vacation", "armed_custom_bypass", "pending", "arming", "triggered", "disarming"];
 const NUM_SETTINGS = ["key_size", "key_gap", "digit_size", "key_radius"];
-const EXTRA_SETTINGS = ["key_width", "layout", "fill"];
+const EXTRA_SETTINGS = ["key_width", "layout", "fill", "width", "align"];
 const COLOR_KEYS = ["background", "key", "key_text", "accent", "display"];
 
 
@@ -323,7 +323,13 @@ class ZapnyAlarmCard extends HTMLElement {
     const round = p.keyShape === "circle" || p.keyShape === "dial";
     if (!round) vars["--z-radius"] = Math.round(this._num("key_size") * keyR / 100) + "px";
     vars["--z-mode-radius"] = round ? "999px" : "calc(var(--z-radius)*.6)";
-    return Object.entries(vars).map(([k, v]) => k + ":" + v).join(";");
+    const w = this._cardWidth();
+    const mw = this._opt("max_width");
+    const al = this._opt("align") || "center";
+    let box = "margin-left:" + (al === "left" ? "0" : "auto") + ";margin-right:" + (al === "right" ? "0" : "auto") + ";";
+    if (w) box += "width:" + w + ";";
+    if (mw) box += "max-width:" + (typeof mw === "number" ? mw + "px" : mw) + ";";
+    return Object.entries(vars).map(([k, v]) => k + ":" + v).join(";") + ";" + box;
   }
 
   _render() {
@@ -374,11 +380,21 @@ class ZapnyAlarmCard extends HTMLElement {
     return '<span class="logo mark" title="' + esc(g.label) + '"><img class="logo-img' + (g.wide ? " wide" : "") + '" alt="' + esc(g.label) + '" src="' + g.url + '">' + (g.text && this._config.logo_text !== false ? "<em>" + esc(g.text) + "</em>" : "") + "</span>";
   }
 
+  /* Card width: number (px) or any CSS length ("80%"); 0/unset = full width of the dashboard cell. */
+  _cardWidth() {
+    const w = this._opt("width");
+    if (!w) return "";
+    return typeof w === "number" ? w + "px" : String(w);
+  }
   /* layout: vertical | horizontal | auto (horizontal when the card is wide enough) */
   _horizontal() {
     const l = this._opt("layout") || "vertical";
     if (l === "horizontal") return true;
-    if (l === "auto") return this._width >= (this._config.horizontal_min_width || 520);
+    if (l === "auto") {
+      const w = this._opt("width");
+      const eff = typeof w === "number" && w > 0 ? Math.min(this._width, w) : this._width;
+      return eff >= (this._config.horizontal_min_width || 520);
+    }
     return false;
   }
   connectedCallback() {
@@ -424,7 +440,7 @@ class ZapnyAlarmCard extends HTMLElement {
   }
 
   _settingsHtml() {
-    const sl = (name, label, min, max) => { const v = name === "key_width" ? (typeof this._opt("key_width") === "number" ? this._opt("key_width") : this._num("key_size")) : this._num(name); return '<label class="row"><span>' + esc(label) + '</span><input type="range" data-set="' + name + '" min="' + min + '" max="' + max + '" value="' + v + '"><b>' + v + "</b></label>"; };
+    const sl = (name, label, min, max) => { const v = name === "width" ? (typeof this._opt("width") === "number" ? this._opt("width") : 0) : name === "key_width" ? (typeof this._opt("key_width") === "number" ? this._opt("key_width") : this._num("key_size")) : this._num(name); return '<label class="row"><span>' + esc(label) + '</span><input type="range" data-set="' + name + '" min="' + min + '" max="' + max + '" value="' + v + '"><b>' + v + "</b></label>"; };
     const opts = Object.entries(PRESETS).map(([k, v]) => '<option value="' + k + '"' + (k === this._presetKey ? " selected" : "") + ">" + esc(v.label) + "</option>").join("");
     const th = this._opt("theme") || "auto";
     const themeOpts = ["auto", "dark", "light"].map((k) => '<option value="' + k + '"' + (k === th ? " selected" : "") + ">" + esc(this._t(k)) + "</option>").join("");
@@ -439,6 +455,8 @@ class ZapnyAlarmCard extends HTMLElement {
       '<div class="row"><span>Logo</span><select data-set="logo">' + logoOpts + "</select></div>" +
       '<div class="row"><span>' + esc(this._t("layout")) + '</span><select data-set="layout">' + ["vertical", "horizontal", "auto"].map((k) => '<option value="' + k + '"' + (k === (this._opt("layout") || "vertical") ? " selected" : "") + ">" + esc(this._t("layout_" + k)) + "</option>").join("") + "</select></div>" +
       '<div class="row"><span>' + esc(this._t("fill")) + '</span><input type="checkbox" data-bool="fill"' + (this._opt("fill") ? " checked" : "") + "></div>" +
+      sl("width", this._t("card_width"), 0, 1200) +
+      '<div class="row"><span>' + esc(this._t("align")) + '</span><select data-set="align">' + ["left", "center", "right"].map((k) => '<option value="' + k + '"' + (k === (this._opt("align") || "center") ? " selected" : "") + ">" + esc(this._t("align_" + k)) + "</option>").join("") + "</select></div>" +
       sl("key_width", this._t("key_width"), 36, 240) + sl("key_size", this._t("key_size"), 36, 110) + sl("key_gap", this._t("key_gap"), 0, 30) +
       sl("digit_size", this._t("digit_size"), 12, 48) + sl("key_radius", this._t("key_radius"), 0, 50) +
       '<div class="row colors"><span>' + esc(this._t("colors")) + "</span><div>" + colors + "</div></div>" +
@@ -452,6 +470,9 @@ class ZapnyAlarmCard extends HTMLElement {
     if (typeof this._opt("key_width") === "number") lines.push("key_width: " + this._opt("key_width"));
     if (this._opt("layout") && this._opt("layout") !== "vertical") lines.push("layout: " + this._opt("layout"));
     if (this._opt("fill")) lines.push("fill: true");
+    if (this._opt("width")) lines.push("width: " + this._opt("width"));
+    if (this._opt("max_width")) lines.push("max_width: " + this._opt("max_width"));
+    if (this._opt("align") && this._opt("align") !== "center") lines.push("align: " + this._opt("align"));
     if (this._opt("modes") || this._config.states) lines.push("modes: [" + this._modes().join(", ") + "]");
     const uc = { ...(this._config.colors || {}), ...(this._user.colors || {}) };
     if (Object.keys(uc).length) { lines.push("colors:"); Object.entries(uc).forEach(([k, v]) => lines.push("  " + k + ": '" + v + "'")); }
@@ -506,6 +527,7 @@ class ZapnyAlarmCard extends HTMLElement {
   _applyVars() { const w = this.shadowRoot.querySelector(".wrap"); if (w) w.setAttribute("style", this._cssVars()); }
   _refreshLayoutOnly(name) {
     this._applyVars();
+    if (name === "width") { const b = this.shadowRoot.querySelector('[data-set="width"]'); if (b) b.nextElementSibling.textContent = Number(b.value) ? b.value : "auto"; if (this._opt("layout") === "auto") this._render(); }
     if (this._preset.layout === "dial" && (name === "key_size" || name === "digit_size")) {
       const svg = this.shadowRoot.querySelector(".dial svg");
       const size = Math.round(this._num("key_size") * 4.6);

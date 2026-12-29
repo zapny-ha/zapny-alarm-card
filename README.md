@@ -9,6 +9,7 @@ switchable keypad looks. Part of the ZAPNY family of integrations and cards.
 ## Features
 - Keypad presets: `default` (HA), `jablotron`, `inim`, `ring`, `lcd` (DSC/Paradox style), `retro_dial` (rotary phone dial)
 - Wide / landscape layouts: `layout: horizontal|auto`, `key_width`, `fill` (all also in the ⚙ settings)
+- Card width / max width / alignment (e.g. for dashboard panel mode)
 - Customisable key size, key spacing, digit size, key roundness
 - Dark / light / auto theme and individual colours
 - Optional logo: `zapny`, `alarmo`, `konnected`, `homeassistant`, `custom` (+ `logo_url`) or any image path
@@ -36,6 +37,9 @@ key_radius: 14              # 0-50 (% of key size)
 key_width: 62               # px, stretch keys horizontally (default = key_size)
 layout: auto                # vertical | horizontal (display + modes left, keypad right) | auto (horizontal when card is wide)
 horizontal_min_width: 520   # px, switch point for layout: auto
+width: 600                  # card width: px number or CSS length (e.g. '80%'); unset = full width (useful in panel mode)
+max_width: 700              # optional upper limit
+align: center               # left | center | right (when the card is narrower than its cell)
 fill: false                 # true = keypad stretches to the full card width
 logo: zapny                 # none | zapny | alarmo | konnected | homeassistant | custom | /local/img.svg
 logo_url: /local/logo.svg   # when logo: custom
