@@ -23,7 +23,7 @@ const I18N = {
     digit_size: "Digit size", key_radius: "Key roundness", colors: "Colors",
     reset: "Reset", copy_yaml: "Copy YAML", copied: "Copied!", close: "Close",
     background: "Background", key: "Key", key_text: "Digits", accent: "Accent", display: "Display",
-    modes: "Arm modes",
+    modes: "Arm modes", layout: "Layout", layout_vertical: "Vertical", layout_horizontal: "Horizontal (wide)", layout_auto: "Auto (by width)", fill: "Stretch keypad to full width", key_width: "Key width",
     settings_hint: "Settings are only available while the alarm is disarmed.",
   },
   sk: {
@@ -39,7 +39,7 @@ const I18N = {
     digit_size: "Veľkosť číslic", key_radius: "Zaoblenie kláves", colors: "Farby",
     reset: "Obnoviť", copy_yaml: "Kopírovať YAML", copied: "Skopírované!", close: "Zavrieť",
     background: "Pozadie", key: "Kláves", key_text: "Číslice", accent: "Akcent", display: "Displej",
-    modes: "Režimy",
+    modes: "Režimy", layout: "Rozloženie", layout_vertical: "Zvislé", layout_horizontal: "Vodorovné (na šírku)", layout_auto: "Auto (podľa šírky)", fill: "Roztiahnuť klávesnicu na celú šírku", key_width: "Šírka kláves",
     settings_hint: "Nastavenia sú dostupné iba keď je alarm odistený.",
   },
   cs: {
@@ -55,7 +55,7 @@ const I18N = {
     digit_size: "Velikost číslic", key_radius: "Zaoblení kláves", colors: "Barvy",
     reset: "Obnovit", copy_yaml: "Kopírovat YAML", copied: "Zkopírováno!", close: "Zavřít",
     background: "Pozadí", key: "Klávesa", key_text: "Číslice", accent: "Akcent", display: "Displej",
-    modes: "Režimy",
+    modes: "Režimy", layout: "Rozložení", layout_vertical: "Svislé", layout_horizontal: "Vodorovné (naležato)", layout_auto: "Auto (podle šířky)", fill: "Roztáhnout klávesnici na celou šířku", key_width: "Šířka kláves",
     settings_hint: "Nastavení jsou dostupná jen když je alarm odjištěn.",
   },
 };
@@ -123,6 +123,7 @@ const MODE_ORDER = ["arm_away", "arm_home", "arm_night", "arm_vacation", "arm_cu
 const TRIGGER_FEATURE = 8;
 const ARMED_STATES = ["armed_home", "armed_away", "armed_night", "armed_vacation", "armed_custom_bypass", "pending", "arming", "triggered", "disarming"];
 const NUM_SETTINGS = ["key_size", "key_gap", "digit_size", "key_radius"];
+const EXTRA_SETTINGS = ["key_width", "layout", "fill"];
 const COLOR_KEYS = ["background", "key", "key_text", "accent", "display"];
 
 
@@ -314,8 +315,9 @@ class ZapnyAlarmCard extends HTMLElement {
       "--z-bg": c("background", pal.bg), "--z-key": c("key", pal.key), "--z-fg": pal.fg, "--z-keyfg": c("key_text", pal.keyFg || pal.fg),
       "--z-border": pal.border, "--z-accent": c("accent", pal.accent), "--z-display": c("display", pal.display),
       "--z-display-fg": pal.displayFg, "--z-key-size": this._num("key_size") + "px",
+      "--z-key-w": (typeof this._opt("key_width") === "number" ? this._opt("key_width") : this._num("key_size")) + "px",
       "--z-gap": this._num("key_gap") + "px", "--z-digit": this._num("digit_size") + "px",
-      "--z-radius": (p.keyShape === "circle" ? 50 : keyR) + "%",
+      "--z-radius": (p.keyShape === "circle" ? 999 : keyR) + "px",
       "--z-state": STATE_COLORS[st] || STATE_COLORS.unknown,
     };
     const round = p.keyShape === "circle" || p.keyShape === "dial";
@@ -334,7 +336,8 @@ class ZapnyAlarmCard extends HTMLElement {
     const showPanic = this._config.panic === "always" || (this._config.panic === "disarmed" && disarmed);
     const canPanic = showPanic && (this._config.siren_entity || (this._supported() & TRIGGER_FEATURE) || !this._entity || this._supported() === 0);
     const name = this._config.name || (this._entity && this._entity.attributes.friendly_name) || this._config.entity;
-    const cls = ["wrap", "preset-" + this._presetKey, this._isDark ? "dark" : "light", "st-" + st,
+    const horiz = this._horizontal();
+    const cls = ["wrap", horiz ? "horiz" : "vert", this._opt("fill") ? "fill" : "", "preset-" + this._presetKey, this._isDark ? "dark" : "light", "st-" + st,
       p.glow ? "glow" : "", p.mono ? "mono" : "", p.serif ? "serif" : ""].join(" ");
 
     const modeBtns = disarmed ? this._modes().map((m) =>
@@ -345,14 +348,17 @@ class ZapnyAlarmCard extends HTMLElement {
     const panic = canPanic ? '<div class="panic ' + (this._panicFlash ? "sent" : "") + '"><button class="panic-btn" data-act="panic" style="--hold:' + this._config.panic_hold_ms + 'ms"><span class="fill"></span><span class="lbl">' +
       esc(this._panicFlash ? this._t("panic_sent") : "🚨 " + this._t("panic")) + '</span></button><small>' + esc(this._t("panic_hold")) + "</small></div>" : "";
 
+    const displayHtml = '<div class="display"><span class="led"></span><div class="status">' + esc(this._t(st)) + '</div><div class="dots">' + this._dotsHtml() + "</div></div>";
+    const settingsHtml = this._showSettings && settingsAllowed ? this._settingsHtml() : "";
+    const modesHtml = modeBtns ? '<div class="modes">' + modeBtns + "</div>" : "";
+    const disarmHtml = disarmBtn ? '<div class="modes">' + disarmBtn + "</div>" : "";
+    const body = horiz
+      ? '<div class="cols"><div class="left">' + displayHtml + settingsHtml + modesHtml + disarmHtml + panic + "</div>" + pad + "</div>"
+      : displayHtml + settingsHtml + modesHtml + pad + disarmHtml + panic;
     this.shadowRoot.innerHTML = "<style>" + CSS + '</style><ha-card><div class="' + cls + '" style="' + this._cssVars() + '">' +
       '<div class="head"><div class="title">' + this._logoHtml() + "<span>" + esc(name) + "</span></div>" +
       (settingsAllowed ? '<button class="gear" data-act="settings" title="' + esc(this._t("settings")) + '">⚙</button>' : "") + "</div>" +
-      '<div class="display"><span class="led"></span><div class="status">' + esc(this._t(st)) + '</div><div class="dots">' + this._dotsHtml() + "</div></div>" +
-      (this._showSettings && settingsAllowed ? this._settingsHtml() : "") +
-      (modeBtns ? '<div class="modes">' + modeBtns + "</div>" : "") +
-      pad + (disarmBtn ? '<div class="modes">' + disarmBtn + "</div>" : "") + panic +
-      "</div></ha-card>";
+      body + "</div></ha-card>";
     this._bind();
   }
 
@@ -367,6 +373,26 @@ class ZapnyAlarmCard extends HTMLElement {
     if (!g) return "";
     return '<span class="logo mark" title="' + esc(g.label) + '"><img class="logo-img' + (g.wide ? " wide" : "") + '" alt="' + esc(g.label) + '" src="' + g.url + '">' + (g.text && this._config.logo_text !== false ? "<em>" + esc(g.text) + "</em>" : "") + "</span>";
   }
+
+  /* layout: vertical | horizontal | auto (horizontal when the card is wide enough) */
+  _horizontal() {
+    const l = this._opt("layout") || "vertical";
+    if (l === "horizontal") return true;
+    if (l === "auto") return this._width >= (this._config.horizontal_min_width || 520);
+    return false;
+  }
+  connectedCallback() {
+    if (typeof ResizeObserver === "undefined") return;
+    this._ro = new ResizeObserver((entries) => {
+      const w = Math.round(entries[0].contentRect.width);
+      if (!w || w === this._width) return;
+      const was = this._horizontal();
+      this._width = w;
+      if (this._ready && this._horizontal() !== was) this._render();
+    });
+    this._ro.observe(this);
+  }
+  disconnectedCallback() { if (this._ro) this._ro.disconnect(); }
 
   _gridHtml() {
     const key = (k, label, cls) => '<button class="key ' + (cls || "") + '" data-act="key" data-k="' + k + '"><span>' + label + "</span></button>";
@@ -398,7 +424,7 @@ class ZapnyAlarmCard extends HTMLElement {
   }
 
   _settingsHtml() {
-    const sl = (name, label, min, max) => '<label class="row"><span>' + esc(label) + '</span><input type="range" data-set="' + name + '" min="' + min + '" max="' + max + '" value="' + this._num(name) + '"><b>' + this._num(name) + "</b></label>";
+    const sl = (name, label, min, max) => { const v = name === "key_width" ? (typeof this._opt("key_width") === "number" ? this._opt("key_width") : this._num("key_size")) : this._num(name); return '<label class="row"><span>' + esc(label) + '</span><input type="range" data-set="' + name + '" min="' + min + '" max="' + max + '" value="' + v + '"><b>' + v + "</b></label>"; };
     const opts = Object.entries(PRESETS).map(([k, v]) => '<option value="' + k + '"' + (k === this._presetKey ? " selected" : "") + ">" + esc(v.label) + "</option>").join("");
     const th = this._opt("theme") || "auto";
     const themeOpts = ["auto", "dark", "light"].map((k) => '<option value="' + k + '"' + (k === th ? " selected" : "") + ">" + esc(this._t(k)) + "</option>").join("");
@@ -411,7 +437,9 @@ class ZapnyAlarmCard extends HTMLElement {
       '<div class="row"><span>' + esc(this._t("theme")) + '</span><select data-set="theme">' + themeOpts + "</select></div>" +
       '<div class="row modesrow"><span>' + esc(this._t("modes")) + "</span><div>" + this._availModes().map((m) => '<label class="chk"><input type="checkbox" data-mode="' + m + '"' + (this._modes().includes(m) ? " checked" : "") + ">" + esc((this._preset.modeLabels && this._preset.modeLabels[m]) || this._t(m)) + "</label>").join("") + "</div></div>" +
       '<div class="row"><span>Logo</span><select data-set="logo">' + logoOpts + "</select></div>" +
-      sl("key_size", this._t("key_size"), 36, 110) + sl("key_gap", this._t("key_gap"), 0, 30) +
+      '<div class="row"><span>' + esc(this._t("layout")) + '</span><select data-set="layout">' + ["vertical", "horizontal", "auto"].map((k) => '<option value="' + k + '"' + (k === (this._opt("layout") || "vertical") ? " selected" : "") + ">" + esc(this._t("layout_" + k)) + "</option>").join("") + "</select></div>" +
+      '<div class="row"><span>' + esc(this._t("fill")) + '</span><input type="checkbox" data-bool="fill"' + (this._opt("fill") ? " checked" : "") + "></div>" +
+      sl("key_width", this._t("key_width"), 36, 240) + sl("key_size", this._t("key_size"), 36, 110) + sl("key_gap", this._t("key_gap"), 0, 30) +
       sl("digit_size", this._t("digit_size"), 12, 48) + sl("key_radius", this._t("key_radius"), 0, 50) +
       '<div class="row colors"><span>' + esc(this._t("colors")) + "</span><div>" + colors + "</div></div>" +
       '<div class="row btns"><button data-act="reset">' + esc(this._t("reset")) + '</button><button data-act="yaml">' + esc(this._t("copy_yaml")) + "</button></div></div>";
@@ -421,6 +449,9 @@ class ZapnyAlarmCard extends HTMLElement {
     const lines = ["type: custom:zapny-alarm-card", "entity: " + this._config.entity, "preset: " + this._presetKey, "theme: " + (this._opt("theme") || "auto")];
     if (this._opt("logo") && this._opt("logo") !== "none") lines.push("logo: " + this._opt("logo"));
     NUM_SETTINGS.forEach((n) => lines.push(n + ": " + this._num(n)));
+    if (typeof this._opt("key_width") === "number") lines.push("key_width: " + this._opt("key_width"));
+    if (this._opt("layout") && this._opt("layout") !== "vertical") lines.push("layout: " + this._opt("layout"));
+    if (this._opt("fill")) lines.push("fill: true");
     if (this._opt("modes") || this._config.states) lines.push("modes: [" + this._modes().join(", ") + "]");
     const uc = { ...(this._config.colors || {}), ...(this._user.colors || {}) };
     if (Object.keys(uc).length) { lines.push("colors:"); Object.entries(uc).forEach(([k, v]) => lines.push("  " + k + ": '" + v + "'")); }
@@ -454,6 +485,9 @@ class ZapnyAlarmCard extends HTMLElement {
         el.addEventListener("change", () => { this._user[name] = el.value; if (name === "preset") this._resetNumbers(); this._saveUser(); this._render(); });
       }
     });
+    root.querySelectorAll("[data-bool]").forEach((el) => {
+      el.addEventListener("change", () => { this._user[el.dataset.bool] = el.checked; this._saveUser(); this._render(); });
+    });
     root.querySelectorAll("[data-mode]").forEach((el) => {
       el.addEventListener("change", () => {
         const on = [...root.querySelectorAll("[data-mode]")].filter((x) => x.checked).map((x) => x.dataset.mode);
@@ -468,7 +502,7 @@ class ZapnyAlarmCard extends HTMLElement {
       });
     });
   }
-  _resetNumbers() { NUM_SETTINGS.forEach((n) => delete this._user[n]); }
+  _resetNumbers() { NUM_SETTINGS.concat(["key_width"]).forEach((n) => delete this._user[n]); }
   _applyVars() { const w = this.shadowRoot.querySelector(".wrap"); if (w) w.setAttribute("style", this._cssVars()); }
   _refreshLayoutOnly(name) {
     this._applyVars();
@@ -528,6 +562,11 @@ const CSS = `
 ha-card{background:transparent;box-shadow:none;border:none}
 *{box-sizing:border-box}
 .wrap{background:var(--z-bg);color:var(--z-fg);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px;align-items:center;font-family:var(--paper-font-body1_-_font-family,Roboto,system-ui,sans-serif);transition:background .3s,color .3s;border:1px solid var(--z-border);position:relative;user-select:none;-webkit-user-select:none}
+.horiz .cols{display:flex;gap:calc(var(--z-gap)*2 + 12px);align-items:center;width:100%}
+.horiz .left{flex:1 1 0;min-width:200px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.horiz .pad{flex:0 0 auto}
+.horiz.fill .pad{flex:1 1 0;min-width:0}
+.horiz .pad.dial{flex:0 0 auto}
 .head{display:flex;width:100%;align-items:center;justify-content:space-between}
 .title{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
 .logo{height:22px;display:inline-flex;align-items:center;gap:5px;color:var(--z-accent)}
@@ -551,13 +590,15 @@ img.logo{width:auto;max-width:120px;object-fit:contain}
 .st-triggered .status{color:var(--z-state)}
 @keyframes blink{50%{opacity:.15}}
 @keyframes alarm{to{box-shadow:0 0 22px var(--z-state);border-color:var(--z-state)}}
-.pad.grid{display:grid;grid-template-columns:repeat(3,var(--z-key-size));gap:var(--z-gap)}
+.pad.grid{display:grid;grid-template-columns:repeat(3,var(--z-key-w));gap:var(--z-gap)}
+.fill .pad.grid{grid-template-columns:repeat(3,1fr);width:100%}
+.fill .pad.grid .key{width:100%}
 .key,.mode{font:inherit;color:var(--z-keyfg);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.key{width:var(--z-key-size);height:var(--z-key-size);border-radius:var(--z-radius);background:var(--z-key);border:1px solid var(--z-border);display:flex;align-items:center;justify-content:center;padding:0;font-size:var(--z-digit);font-weight:500;transition:transform .08s,background .15s,box-shadow .15s;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.key{width:var(--z-key-w);height:var(--z-key-size);border-radius:var(--z-radius);background:var(--z-key);border:1px solid var(--z-border);display:flex;align-items:center;justify-content:center;padding:0;font-size:var(--z-digit);font-weight:500;transition:transform .08s,background .15s,box-shadow .15s;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .key:active{transform:translateY(2px);box-shadow:none;background:var(--z-accent);color:#fff}
 .key.fn{font-size:calc(var(--z-digit)*.8);opacity:.85}
 .modes{display:flex;gap:var(--z-gap);flex-wrap:wrap;justify-content:center;width:100%}
-.mode{flex:1;min-width:0;padding:0 8px;height:calc(var(--z-key-size)*.7);border-radius:var(--z-mode-radius);background:var(--z-key);border:1px solid var(--z-border);font-weight:600;font-size:calc(var(--z-digit)*.7);transition:background .15s,transform .08s;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.mode{flex:1 1 auto;min-width:56px;padding:0 8px;height:calc(var(--z-key-size)*.7);border-radius:var(--z-mode-radius);background:var(--z-key);border:1px solid var(--z-border);font-weight:600;font-size:calc(var(--z-digit)*.7);transition:background .15s,transform .08s;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .mode:hover{border-color:var(--z-accent)}
 .mode:active{transform:translateY(2px);background:var(--z-accent);color:#fff;box-shadow:none}
 .mode.disarm{background:var(--z-accent);color:#fff}
@@ -615,7 +656,7 @@ img.logo{width:auto;max-width:120px;object-fit:contain}
 .dial .hit{fill:transparent;cursor:pointer}
 .dial .hit:hover{fill:rgba(255,255,255,.18)}
 .dialfn{display:flex;gap:var(--z-gap)}
-.dialfn .key{width:calc(var(--z-key-size)*.8);height:calc(var(--z-key-size)*.6);border-radius:999px}
+.dialfn .key{width:calc(var(--z-key-w)*.8);height:calc(var(--z-key-size)*.6);border-radius:999px}
 `;
 
 customElements.define("zapny-alarm-card", ZapnyAlarmCard);

@@ -12,7 +12,7 @@ header h1{font-size:18px;margin:0}header small{opacity:.6}
 nav{margin-left:auto;display:flex;gap:6px}
 nav button,.btn{background:rgba(127,127,127,.18);border:1px solid rgba(127,127,127,.35);color:inherit;border-radius:8px;padding:7px 12px;cursor:pointer;font:inherit}
 nav button.on,.btn.on{background:#03a9f4;border-color:#03a9f4;color:#fff}
-main{padding:20px;display:grid;grid-template-columns:minmax(340px,420px) 1fr;gap:24px;max-width:1200px;margin:0 auto}
+main{padding:20px;display:grid;grid-template-columns:minmax(340px,1.25fr) minmax(340px,1fr);gap:24px;max-width:1400px;margin:0 auto}
 @media(max-width:820px){main{grid-template-columns:1fr}}
 .panel{background:rgba(127,127,127,.12);border-radius:14px;padding:16px;margin-bottom:16px}
 .panel h2{font-size:14px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.6px;opacity:.7}
@@ -36,7 +36,7 @@ pre{white-space:pre-wrap;font-size:12px;margin:0}
 <nav><button id="tabMain" class="on">Karta a nastavenia</button><button id="tabGal">Galéria štýlov</button></nav></header>
 
 <main id="main">
- <div class="stage"><div class="host" id="host"></div>
+ <div class="stage"><div class="host" id="host" style="width:100%"></div>
   <p class="hint" style="text-align:center">Kód na odistenie: <code>1234</code> · ⚙ v rohu karty (iba keď je odistený) otvorí nastavenia priamo v karte.</p></div>
  <div>
   <div class="panel"><h2>▶ Scenáre (čo sa deje s alarmom)</h2>
@@ -53,6 +53,10 @@ pre{white-space:pre-wrap;font-size:12px;margin:0}
   <div class="panel"><h2>🎨 Vzhľad (live)</h2>
    <div class="row"><span>Štýl klávesnice</span><select id="preset"></select></div>
    <div class="row"><span>Téma</span><select id="theme"><option value="dark">Tmavá</option><option value="light">Svetlá</option><option value="auto">Auto</option></select></div>
+   <div class="row"><span>Šírka karty (dashboard)</span><input type="range" id="card_w" min="300" max="820" value="420"><b></b></div>
+   <div class="row"><span>Rozloženie</span><select id="layout"><option value="vertical">Zvislé</option><option value="horizontal">Vodorovné (na šírku)</option><option value="auto">Auto (podľa šírky karty)</option></select></div>
+   <div class="row"><span>Roztiahnuť klávesnicu</span><input type="checkbox" id="fill"></div>
+   <div class="row"><span>Šírka kláves</span><input type="range" id="key_width" min="36" max="240"><b></b></div>
    <div class="row"><span>Veľkosť kláves</span><input type="range" id="key_size" min="36" max="110"><b></b></div>
    <div class="row"><span>Vzdialenosť kláves</span><input type="range" id="key_gap" min="0" max="30"><b></b></div>
    <div class="row"><span>Veľkosť číslic</span><input type="range" id="digit_size" min="12" max="48"><b></b></div>
@@ -112,19 +116,22 @@ function makeCard(mock,config){const el=document.createElement("zapny-alarm-card
 const mock=new MockAlarm("alarm_control_panel.domaci_alarm",{logging:true});
 const cfg={preset:"jablotron",theme:"dark",logo:"zapny",colors:{},name:"Domáci alarm",language:"sk"};
 const MODES=[["arm_away","Preč",2],["arm_home","Doma",1],["arm_night","Noc",4],["arm_vacation","Dovolenka",32],["arm_custom_bypass","Vlastný",16]];
-const KEYS=["key_size","key_gap","digit_size","key_radius"];
+const KEYS=["key_size","key_width","key_gap","digit_size","key_radius"];
+let cardW=420;
 let card;
 function clearUser(){try{localStorage.removeItem("zapny-alarm-card:"+mock.entity)}catch(e){}}
 function rebuild(){
   clearUser();
   const old=card;card=makeCard(mock,cfg);
   if(old){mock.cards=mock.cards.filter(c=>c!==old);old.replaceWith(card);}else $("#host").appendChild(card);
-  card.style.width="100%";card.style.maxWidth="420px";
+  card.style.display="block";card.style.width=cardW+"px";card.style.maxWidth="100%";
   $("#yaml").textContent=yaml();
 }
 function yaml(){
   const dev=MODES.filter(m=>mock.features&m[2]).map(m=>m[0]);
   const L=["type: custom:zapny-alarm-card","entity: alarm_control_panel.domaci_alarm","name: "+cfg.name,"preset: "+cfg.preset,"theme: "+cfg.theme];
+  if(cfg.layout&&cfg.layout!=="vertical")L.push("layout: "+cfg.layout);
+  if(cfg.fill)L.push("fill: true");
   KEYS.forEach(k=>{if(cfg[k]!=null)L.push(k+": "+cfg[k]);});
   if(cfg.modes)L.push("modes: ["+cfg.modes.filter(m=>dev.includes(m)).join(", ")+"]");
   if(cfg.logo&&cfg.logo!=="none"){L.push("logo: "+cfg.logo);if(cfg.logo==="custom")L.push("logo_url: "+(cfg.logo_url||"/local/logo.svg"));}
@@ -134,7 +141,8 @@ function yaml(){
 const ps=$("#preset");Object.entries(PRESETS).forEach(([k,v])=>ps.add(new Option(v.label,k)));
 function syncUI(){
   ps.value=cfg.preset;$("#theme").value=cfg.theme;$("#logo").value=cfg.logo;$("#logoUrlRow").style.display=cfg.logo==="custom"?"flex":"none";
-  KEYS.forEach(k=>{const i=$("#"+k);i.value=cfg[k]!=null?cfg[k]:PRESETS[cfg.preset].defaults[k];i.nextElementSibling.textContent=i.value;});
+  KEYS.forEach(k=>{const i=$("#"+k);i.value=cfg[k]!=null?cfg[k]:(k==="key_width"?(cfg.key_size!=null?cfg.key_size:PRESETS[cfg.preset].defaults.key_size):PRESETS[cfg.preset].defaults[k]);i.nextElementSibling.textContent=i.value;});
+  $("#layout").value=cfg.layout||"vertical";$("#fill").checked=!!cfg.fill;$("#card_w").value=cardW;$("#card_w").nextElementSibling.textContent=cardW+"px";
   const pal=(cfg.theme==="light"?PRESETS[cfg.preset].light:PRESETS[cfg.preset].dark);
   const map={background:pal.bg,key:pal.key,key_text:pal.fg,accent:pal.accent,display:pal.display};
   const names={background:"Pozadie",key:"Kláves",key_text:"Číslice",accent:"Akcent",display:"Displej"};
@@ -152,6 +160,9 @@ function syncUI(){
 ps.onchange=()=>{cfg.preset=ps.value;KEYS.forEach(k=>delete cfg[k]);cfg.colors={};syncUI();rebuild();};
 $("#theme").onchange=e=>{cfg.theme=e.target.value;syncUI();rebuild();};
 KEYS.forEach(k=>{$("#"+k).oninput=e=>{cfg[k]=Number(e.target.value);e.target.nextElementSibling.textContent=e.target.value;rebuild();$("#yaml").textContent=yaml();};});
+$("#layout").onchange=e=>{cfg.layout=e.target.value;if(cfg.layout==="horizontal"&&cardW<560){cardW=720;}rebuild();syncUI();};
+$("#fill").onchange=e=>{cfg.fill=e.target.checked;rebuild();};
+$("#card_w").oninput=e=>{cardW=Number(e.target.value);e.target.nextElementSibling.textContent=cardW+"px";card.style.width=cardW+"px";};
 $("#logo").onchange=e=>{cfg.logo=e.target.value;if(cfg.logo==="custom"&&!cfg.logo_url){cfg.logo_url="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40"><rect width="120" height="40" rx="8" fill="#8e44ad"/><text x="60" y="26" font-size="16" fill="#fff" text-anchor="middle" font-family="sans-serif" font-weight="700">MOJE LOGO</text></svg>');$("#logo_url").value="";}syncUI();rebuild();};
 $("#logo_url").oninput=e=>{cfg.logo_url=e.target.value||cfg.logo_url;rebuild();};
 $("#resetColors").onclick=()=>{cfg.colors={};syncUI();rebuild();};
