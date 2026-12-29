@@ -11,6 +11,7 @@ switchable keypad looks. Part of the ZAPNY family of integrations and cards.
 - Customisable key size, key spacing, digit size, key roundness
 - Dark / light / auto theme and individual colours
 - Optional logo: `zapny`, `alarmo`, `konnected`, `homeassistant`, `custom` (+ `logo_url`) or any image path
+- Choose which arm modes are shown (`modes`), limited to what the alarm entity supports
 - In-card settings (⚙) available **only while disarmed**; stored per browser, "Copy YAML" exports them
 - Hold-to-trigger **PANIC** button (disarmed state by default) that sounds the siren immediately
 - Shows arming, armed_*, pending (entry delay), triggered states; en / sk / cs texts
@@ -39,7 +40,8 @@ colors:                     # optional overrides
   key_text: '#ffffff'
   accent: '#e3000f'
   display: '#0c0d0e'
-states: [arm_away, arm_home, arm_night]   # which arm buttons to show
+modes: [arm_away, arm_home]  # which arm buttons to show (default: all the entity supports)
+                            # options: arm_away, arm_home, arm_night, arm_vacation, arm_custom_bypass
 panic: disarmed             # disarmed | always | never
 panic_hold_ms: 1200
 siren_entity: siren.house   # optional; otherwise alarm_control_panel.alarm_trigger is called
@@ -47,8 +49,9 @@ settings: true              # allow in-card settings when disarmed
 code: '1234'                # optional fixed code (not recommended)
 ```
 
-The logos bundled in the card are simplified placeholder marks, not official artwork; use
-`logo: custom` with your own image for the official ones.
+Arm modes are limited to what the alarm entity reports in `supported_features`; `modes` (alias `states`) picks a subset and order, and the in-card settings (⚙) let you toggle them too.
+
+The bundled logos are the real ones for ZAPNY, Alarmo, Konnected and Home Assistant (trademarks of their owners; sources and licences in `dist/logos/README.md`). Use `logo: custom` + `logo_url` for others.
 
 ## Development
 No build step. `python3 demo/build.py` inlines the card into `demo/index.html`.
