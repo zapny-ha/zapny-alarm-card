@@ -4,59 +4,481 @@
  * Part of the ZAPNY family of integrations and cards.
  * https://github.com/zapny-ha/zapny-alarm-card
  */
-const CARD_VERSION = "0.1.0";
+const CARD_VERSION = "0.2.0";
 
 /* ------------------------------------------------------------------ */
 /* Translations                                                        */
 /* ------------------------------------------------------------------ */
 const I18N = {
   en: {
-    disarmed: "Disarmed", armed_home: "Armed home", armed_away: "Armed away",
-    armed_night: "Armed night", armed_vacation: "Armed vacation",
-    armed_custom_bypass: "Armed custom", pending: "Entry delay", arming: "Arming…",
-    disarming: "Disarming…", triggered: "Alarm", unavailable: "Unavailable", unknown: "Unknown",
-    arm_home: "Home", arm_away: "Away", arm_night: "Night", arm_vacation: "Vacation",
-    arm_custom_bypass: "Custom", disarm: "Disarm", code: "Code", panic: "PANIC",
-    panic_hold: "Hold to sound the siren", panic_sent: "Siren triggered",
-    settings: "Settings", preset: "Keypad style", theme: "Theme", auto: "Auto",
-    dark: "Dark", light: "Light", key_size: "Key size", key_gap: "Key spacing",
-    digit_size: "Digit size", key_radius: "Key roundness", colors: "Colors",
-    reset: "Reset", copy_yaml: "Copy YAML", copied: "Copied!", close: "Close",
-    background: "Background", key: "Key", key_text: "Digits", accent: "Accent", display: "Display",
-    modes: "Arm modes", clear: "Clear", delete: "Delete last digit", show_name: "Show card name", card_width: "Card width (0 = auto)", align: "Alignment", align_left: "Left", align_center: "Center", align_right: "Right", layout: "Layout", layout_vertical: "Vertical", layout_horizontal: "Horizontal (wide)", layout_auto: "Auto (by width)", fill: "Stretch keypad to full width", key_width: "Key width",
-    settings_hint: "Settings are only available while the alarm is disarmed.",
+    "_name": "English",
+    "disarmed": "Disarmed",
+    "armed_home": "Armed home",
+    "armed_away": "Armed away",
+    "armed_night": "Armed night",
+    "armed_vacation": "Armed vacation",
+    "armed_custom_bypass": "Armed custom",
+    "pending": "Entry delay",
+    "arming": "Arming…",
+    "disarming": "Disarming…",
+    "triggered": "Alarm",
+    "unavailable": "Unavailable",
+    "unknown": "Unknown",
+    "arm_home": "Home",
+    "arm_away": "Away",
+    "arm_night": "Night",
+    "arm_vacation": "Vacation",
+    "arm_custom_bypass": "Custom",
+    "disarm": "Disarm",
+    "code": "Code",
+    "panic": "Panic",
+    "panic_hold": "Hold to sound the siren",
+    "panic_sent": "Siren triggered",
+    "panic_failed": "Panic failed",
+    "siren_off": "Siren off",
+    "settings": "Settings",
+    "preset": "Keypad style",
+    "theme": "Theme",
+    "auto": "Auto",
+    "dark": "Dark",
+    "light": "Light",
+    "key_size": "Key size",
+    "key_gap": "Key spacing",
+    "digit_size": "Digit size",
+    "key_radius": "Key roundness",
+    "colors": "Colors",
+    "reset": "Reset",
+    "copy_yaml": "Copy YAML",
+    "copied": "Copied",
+    "close": "Close",
+    "background": "Background",
+    "key": "Key",
+    "key_text": "Digits",
+    "accent": "Accent",
+    "display": "Display",
+    "modes": "Arm modes",
+    "clear": "Clear",
+    "delete": "Delete last digit",
+    "show_name": "Show card name",
+    "card_width": "Card width (0 = auto)",
+    "align": "Alignment",
+    "align_left": "Left",
+    "align_center": "Center",
+    "align_right": "Right",
+    "layout": "Layout",
+    "layout_vertical": "Vertical",
+    "layout_horizontal": "Horizontal (wide)",
+    "layout_auto": "Auto (by width)",
+    "fill": "Stretch keypad to full width",
+    "key_width": "Key width",
+    "language": "Card language",
+    "language_auto": "Auto (Home Assistant)",
+    "sec_basic": "Basics",
+    "sec_look": "Look",
+    "sec_layout": "Layout and size",
+    "sec_behavior": "Behavior",
+    "entity": "Alarm entity",
+    "siren_entity": "Siren entity",
+    "name": "Name",
+    "logo": "Logo",
+    "logo_url": "Logo image URL",
+    "logo_none": "No logo",
+    "logo_custom": "Custom image",
+    "panic_mode": "Panic button",
+    "panic_disarmed": "Only when disarmed",
+    "panic_always": "Always",
+    "panic_never": "Never",
+    "panic_hold_ms": "Panic hold time (ms)",
+    "settings_allow": "Allow settings in the card (gear icon)",
+    "code_fixed": "Fixed code (not recommended)",
+    "max_width": "Max width (0 = none)",
+    "horizontal_min_width": "Horizontal from width (px)",
+    "reset_look": "Reset look",
+    "modes_hint": "Only modes the entity supports are shown.",
+    "siren_hint": "Optional. With a siren, the panic button turns it on and also triggers the alarm when the entity supports it.",
+    "code_hint": "The code is stored in the dashboard configuration in plain text.",
+    "panic_action": "Panic action",
+    "panic_action_auto": "Auto",
+    "panic_action_trigger": "Trigger the alarm",
+    "panic_action_siren": "Turn on the siren",
+    "panic_action_both": "Siren and alarm",
+    "none": "None"
   },
   sk: {
-    disarmed: "Odistený", armed_home: "Zabezpečený doma", armed_away: "Zabezpečený – preč",
-    armed_night: "Nočný režim", armed_vacation: "Dovolenka",
-    armed_custom_bypass: "Vlastný režim", pending: "Vstupné oneskorenie", arming: "Zabezpečujem…",
-    disarming: "Odisťujem…", triggered: "Alarm", unavailable: "Nedostupný", unknown: "Neznámy",
-    arm_home: "Doma", arm_away: "Preč", arm_night: "Noc", arm_vacation: "Dovolenka",
-    arm_custom_bypass: "Vlastný", disarm: "Odistiť", code: "Kód", panic: "PANIC",
-    panic_hold: "Podrž pre spustenie sirény", panic_sent: "Siréna spustená",
-    settings: "Nastavenia", preset: "Štýl klávesnice", theme: "Téma", auto: "Auto",
-    dark: "Tmavá", light: "Svetlá", key_size: "Veľkosť kláves", key_gap: "Vzdialenosť kláves",
-    digit_size: "Veľkosť číslic", key_radius: "Zaoblenie kláves", colors: "Farby",
-    reset: "Obnoviť", copy_yaml: "Kopírovať YAML", copied: "Skopírované!", close: "Zavrieť",
-    background: "Pozadie", key: "Kláves", key_text: "Číslice", accent: "Akcent", display: "Displej",
-    modes: "Režimy", clear: "Vymazať", delete: "Zmazať poslednú číslicu", show_name: "Zobraziť názov karty", card_width: "Šírka karty (0 = auto)", align: "Zarovnanie", align_left: "Vľavo", align_center: "Na stred", align_right: "Vpravo", layout: "Rozloženie", layout_vertical: "Zvislé", layout_horizontal: "Vodorovné (na šírku)", layout_auto: "Auto (podľa šírky)", fill: "Roztiahnuť klávesnicu na celú šírku", key_width: "Šírka kláves",
-    settings_hint: "Nastavenia sú dostupné iba keď je alarm odistený.",
+    "_name": "Slovenčina",
+    "disarmed": "Odistený",
+    "armed_home": "Zabezpečený doma",
+    "armed_away": "Zabezpečený – preč",
+    "armed_night": "Nočný režim",
+    "armed_vacation": "Dovolenka",
+    "armed_custom_bypass": "Vlastný režim",
+    "pending": "Vstupné oneskorenie",
+    "arming": "Zabezpečujem…",
+    "disarming": "Odisťujem…",
+    "triggered": "Alarm",
+    "unavailable": "Nedostupný",
+    "unknown": "Neznámy",
+    "arm_home": "Doma",
+    "arm_away": "Preč",
+    "arm_night": "Noc",
+    "arm_vacation": "Dovolenka",
+    "arm_custom_bypass": "Vlastný",
+    "disarm": "Odistiť",
+    "code": "Kód",
+    "panic": "Panic",
+    "panic_hold": "Podrž pre spustenie sirény",
+    "panic_sent": "Siréna spustená",
+    "panic_failed": "Panic zlyhal",
+    "siren_off": "Vypnúť sirénu",
+    "settings": "Nastavenia",
+    "preset": "Štýl klávesnice",
+    "theme": "Téma",
+    "auto": "Auto",
+    "dark": "Tmavá",
+    "light": "Svetlá",
+    "key_size": "Veľkosť kláves",
+    "key_gap": "Vzdialenosť kláves",
+    "digit_size": "Veľkosť číslic",
+    "key_radius": "Zaoblenie kláves",
+    "colors": "Farby",
+    "reset": "Obnoviť",
+    "copy_yaml": "Kopírovať YAML",
+    "copied": "Skopírované",
+    "close": "Zavrieť",
+    "background": "Pozadie",
+    "key": "Kláves",
+    "key_text": "Číslice",
+    "accent": "Akcent",
+    "display": "Displej",
+    "modes": "Režimy",
+    "clear": "Vymazať",
+    "delete": "Zmazať poslednú číslicu",
+    "show_name": "Zobraziť názov karty",
+    "card_width": "Šírka karty (0 = auto)",
+    "align": "Zarovnanie",
+    "align_left": "Vľavo",
+    "align_center": "Na stred",
+    "align_right": "Vpravo",
+    "layout": "Rozloženie",
+    "layout_vertical": "Zvislé",
+    "layout_horizontal": "Vodorovné (na šírku)",
+    "layout_auto": "Auto (podľa šírky)",
+    "fill": "Roztiahnuť klávesnicu na celú šírku",
+    "key_width": "Šírka kláves",
+    "language": "Jazyk karty",
+    "language_auto": "Auto (Home Assistant)",
+    "sec_basic": "Základ",
+    "sec_look": "Vzhľad",
+    "sec_layout": "Rozloženie a veľkosť",
+    "sec_behavior": "Správanie",
+    "entity": "Entita alarmu",
+    "siren_entity": "Entita sirény",
+    "name": "Názov",
+    "logo": "Logo",
+    "logo_url": "URL obrázka loga",
+    "logo_none": "Bez loga",
+    "logo_custom": "Vlastný obrázok",
+    "panic_mode": "Panic tlačidlo",
+    "panic_disarmed": "Iba keď je odistený",
+    "panic_always": "Vždy",
+    "panic_never": "Nikdy",
+    "panic_hold_ms": "Čas podržania panic (ms)",
+    "settings_allow": "Povoliť nastavenia v karte (ikona kolieska)",
+    "code_fixed": "Pevný kód (neodporúča sa)",
+    "max_width": "Max. šírka (0 = bez limitu)",
+    "horizontal_min_width": "Vodorovne od šírky (px)",
+    "reset_look": "Obnoviť vzhľad",
+    "modes_hint": "Zobrazia sa len režimy, ktoré entita podporuje.",
+    "siren_hint": "Voliteľné. So sirénou ju panic tlačidlo zapne a spustí aj alarm, ak to entita podporuje.",
+    "code_hint": "Kód sa ukladá v konfigurácii dashboardu ako čistý text.",
+    "panic_action": "Akcia panic",
+    "panic_action_auto": "Auto",
+    "panic_action_trigger": "Spustiť alarm",
+    "panic_action_siren": "Zapnúť sirénu",
+    "panic_action_both": "Siréna aj alarm",
+    "none": "Žiadna"
   },
   cs: {
-    disarmed: "Odjištěno", armed_home: "Zajištěno doma", armed_away: "Zajištěno – pryč",
-    armed_night: "Noční režim", armed_vacation: "Dovolená",
-    armed_custom_bypass: "Vlastní režim", pending: "Vstupní zpoždění", arming: "Zajišťuji…",
-    disarming: "Odjišťuji…", triggered: "Alarm", unavailable: "Nedostupný", unknown: "Neznámý",
-    arm_home: "Doma", arm_away: "Pryč", arm_night: "Noc", arm_vacation: "Dovolená",
-    arm_custom_bypass: "Vlastní", disarm: "Odjistit", code: "Kód", panic: "PANIC",
-    panic_hold: "Podrž pro spuštění sirény", panic_sent: "Siréna spuštěna",
-    settings: "Nastavení", preset: "Styl klávesnice", theme: "Motiv", auto: "Auto",
-    dark: "Tmavý", light: "Světlý", key_size: "Velikost kláves", key_gap: "Rozestup kláves",
-    digit_size: "Velikost číslic", key_radius: "Zaoblení kláves", colors: "Barvy",
-    reset: "Obnovit", copy_yaml: "Kopírovat YAML", copied: "Zkopírováno!", close: "Zavřít",
-    background: "Pozadí", key: "Klávesa", key_text: "Číslice", accent: "Akcent", display: "Displej",
-    modes: "Režimy", clear: "Vymazat", delete: "Smazat poslední číslici", show_name: "Zobrazit název karty", card_width: "Šířka karty (0 = auto)", align: "Zarovnání", align_left: "Vlevo", align_center: "Na střed", align_right: "Vpravo", layout: "Rozložení", layout_vertical: "Svislé", layout_horizontal: "Vodorovné (naležato)", layout_auto: "Auto (podle šířky)", fill: "Roztáhnout klávesnici na celou šířku", key_width: "Šířka kláves",
-    settings_hint: "Nastavení jsou dostupná jen když je alarm odjištěn.",
+    "_name": "Čeština",
+    "disarmed": "Odjištěno",
+    "armed_home": "Zajištěno doma",
+    "armed_away": "Zajištěno – pryč",
+    "armed_night": "Noční režim",
+    "armed_vacation": "Dovolená",
+    "armed_custom_bypass": "Vlastní režim",
+    "pending": "Vstupní zpoždění",
+    "arming": "Zajišťuji…",
+    "disarming": "Odjišťuji…",
+    "triggered": "Alarm",
+    "unavailable": "Nedostupný",
+    "unknown": "Neznámý",
+    "arm_home": "Doma",
+    "arm_away": "Pryč",
+    "arm_night": "Noc",
+    "arm_vacation": "Dovolená",
+    "arm_custom_bypass": "Vlastní",
+    "disarm": "Odjistit",
+    "code": "Kód",
+    "panic": "Panic",
+    "panic_hold": "Podrž pro spuštění sirény",
+    "panic_sent": "Siréna spuštěna",
+    "panic_failed": "Panic selhal",
+    "siren_off": "Vypnout sirénu",
+    "settings": "Nastavení",
+    "preset": "Styl klávesnice",
+    "theme": "Motiv",
+    "auto": "Auto",
+    "dark": "Tmavý",
+    "light": "Světlý",
+    "key_size": "Velikost kláves",
+    "key_gap": "Rozestup kláves",
+    "digit_size": "Velikost číslic",
+    "key_radius": "Zaoblení kláves",
+    "colors": "Barvy",
+    "reset": "Obnovit",
+    "copy_yaml": "Kopírovat YAML",
+    "copied": "Zkopírováno",
+    "close": "Zavřít",
+    "background": "Pozadí",
+    "key": "Klávesa",
+    "key_text": "Číslice",
+    "accent": "Akcent",
+    "display": "Displej",
+    "modes": "Režimy",
+    "clear": "Vymazat",
+    "delete": "Smazat poslední číslici",
+    "show_name": "Zobrazit název karty",
+    "card_width": "Šířka karty (0 = auto)",
+    "align": "Zarovnání",
+    "align_left": "Vlevo",
+    "align_center": "Na střed",
+    "align_right": "Vpravo",
+    "layout": "Rozložení",
+    "layout_vertical": "Svislé",
+    "layout_horizontal": "Vodorovné (naležato)",
+    "layout_auto": "Auto (podle šířky)",
+    "fill": "Roztáhnout klávesnici na celou šířku",
+    "key_width": "Šířka kláves",
+    "language": "Jazyk karty",
+    "language_auto": "Auto (Home Assistant)",
+    "sec_basic": "Základ",
+    "sec_look": "Vzhled",
+    "sec_layout": "Rozložení a velikost",
+    "sec_behavior": "Chování",
+    "entity": "Entita alarmu",
+    "siren_entity": "Entita sirény",
+    "name": "Název",
+    "logo": "Logo",
+    "logo_url": "URL obrázku loga",
+    "logo_none": "Bez loga",
+    "logo_custom": "Vlastní obrázek",
+    "panic_mode": "Tlačítko panic",
+    "panic_disarmed": "Jen když je odjištěno",
+    "panic_always": "Vždy",
+    "panic_never": "Nikdy",
+    "panic_hold_ms": "Doba podržení panic (ms)",
+    "settings_allow": "Povolit nastavení v kartě (ikona ozubeného kola)",
+    "code_fixed": "Pevný kód (nedoporučuje se)",
+    "max_width": "Max. šířka (0 = bez limitu)",
+    "horizontal_min_width": "Vodorovně od šířky (px)",
+    "reset_look": "Obnovit vzhled",
+    "modes_hint": "Zobrazí se jen režimy, které entita podporuje.",
+    "siren_hint": "Volitelné. Se sirénou ji tlačítko panic zapne a spustí i alarm, pokud to entita podporuje.",
+    "code_hint": "Kód se ukládá v konfiguraci dashboardu jako prostý text.",
+    "panic_action": "Akce panic",
+    "panic_action_auto": "Auto",
+    "panic_action_trigger": "Spustit alarm",
+    "panic_action_siren": "Zapnout sirénu",
+    "panic_action_both": "Siréna i alarm",
+    "none": "Žádná"
+  },
+  de: {
+    "_name": "Deutsch",
+    "disarmed": "Unscharf",
+    "armed_home": "Scharf (Zuhause)",
+    "armed_away": "Scharf (Abwesend)",
+    "armed_night": "Scharf (Nacht)",
+    "armed_vacation": "Scharf (Urlaub)",
+    "armed_custom_bypass": "Scharf (Benutzerdefiniert)",
+    "pending": "Eingangsverzögerung",
+    "arming": "Wird scharf…",
+    "disarming": "Wird unscharf…",
+    "triggered": "Alarm",
+    "unavailable": "Nicht verfügbar",
+    "unknown": "Unbekannt",
+    "arm_home": "Zuhause",
+    "arm_away": "Abwesend",
+    "arm_night": "Nacht",
+    "arm_vacation": "Urlaub",
+    "arm_custom_bypass": "Benutzerdef.",
+    "disarm": "Unscharf schalten",
+    "code": "Code",
+    "panic": "Panik",
+    "panic_hold": "Gedrückt halten, um die Sirene auszulösen",
+    "panic_sent": "Sirene ausgelöst",
+    "panic_failed": "Panik fehlgeschlagen",
+    "siren_off": "Sirene aus",
+    "settings": "Einstellungen",
+    "preset": "Tastaturstil",
+    "theme": "Design",
+    "auto": "Auto",
+    "dark": "Dunkel",
+    "light": "Hell",
+    "key_size": "Tastengröße",
+    "key_gap": "Tastenabstand",
+    "digit_size": "Ziffergröße",
+    "key_radius": "Tastenrundung",
+    "colors": "Farben",
+    "reset": "Zurücksetzen",
+    "copy_yaml": "YAML kopieren",
+    "copied": "Kopiert",
+    "close": "Schließen",
+    "background": "Hintergrund",
+    "key": "Taste",
+    "key_text": "Ziffern",
+    "accent": "Akzent",
+    "display": "Anzeige",
+    "modes": "Scharfschaltmodi",
+    "clear": "Löschen",
+    "delete": "Letzte Ziffer löschen",
+    "show_name": "Kartennamen anzeigen",
+    "card_width": "Kartenbreite (0 = auto)",
+    "align": "Ausrichtung",
+    "align_left": "Links",
+    "align_center": "Zentriert",
+    "align_right": "Rechts",
+    "layout": "Layout",
+    "layout_vertical": "Vertikal",
+    "layout_horizontal": "Horizontal (breit)",
+    "layout_auto": "Auto (nach Breite)",
+    "fill": "Tastatur auf volle Breite strecken",
+    "key_width": "Tastenbreite",
+    "language": "Kartensprache",
+    "language_auto": "Auto (Home Assistant)",
+    "sec_basic": "Grundlagen",
+    "sec_look": "Aussehen",
+    "sec_layout": "Layout und Größe",
+    "sec_behavior": "Verhalten",
+    "entity": "Alarm-Entität",
+    "siren_entity": "Sirenen-Entität",
+    "name": "Name",
+    "logo": "Logo",
+    "logo_url": "Logo-Bild-URL",
+    "logo_none": "Kein Logo",
+    "logo_custom": "Eigenes Bild",
+    "panic_mode": "Panik-Taste",
+    "panic_disarmed": "Nur wenn unscharf",
+    "panic_always": "Immer",
+    "panic_never": "Nie",
+    "panic_hold_ms": "Haltezeit Panik (ms)",
+    "settings_allow": "Einstellungen in der Karte erlauben (Zahnrad)",
+    "code_fixed": "Fester Code (nicht empfohlen)",
+    "max_width": "Max. Breite (0 = keine)",
+    "horizontal_min_width": "Horizontal ab Breite (px)",
+    "reset_look": "Aussehen zurücksetzen",
+    "modes_hint": "Es werden nur Modi angezeigt, die die Entität unterstützt.",
+    "siren_hint": "Optional. Mit Sirene schaltet die Panik-Taste sie ein und löst auch den Alarm aus, wenn die Entität das unterstützt.",
+    "code_hint": "Der Code wird im Klartext in der Dashboard-Konfiguration gespeichert.",
+    "panic_action": "Panik-Aktion",
+    "panic_action_auto": "Auto",
+    "panic_action_trigger": "Alarm auslösen",
+    "panic_action_siren": "Sirene einschalten",
+    "panic_action_both": "Sirene und Alarm",
+    "none": "Keine"
+  },
+  pl: {
+    "_name": "Polski",
+    "disarmed": "Rozbrojony",
+    "armed_home": "Uzbrojony (dom)",
+    "armed_away": "Uzbrojony (poza domem)",
+    "armed_night": "Uzbrojony (noc)",
+    "armed_vacation": "Uzbrojony (urlop)",
+    "armed_custom_bypass": "Uzbrojony (własny)",
+    "pending": "Opóźnienie wejścia",
+    "arming": "Uzbrajanie…",
+    "disarming": "Rozbrajanie…",
+    "triggered": "Alarm",
+    "unavailable": "Niedostępny",
+    "unknown": "Nieznany",
+    "arm_home": "Dom",
+    "arm_away": "Poza domem",
+    "arm_night": "Noc",
+    "arm_vacation": "Urlop",
+    "arm_custom_bypass": "Własny",
+    "disarm": "Rozbrój",
+    "code": "Kod",
+    "panic": "Panika",
+    "panic_hold": "Przytrzymaj, aby uruchomić syrenę",
+    "panic_sent": "Syrena uruchomiona",
+    "panic_failed": "Panika nie powiodła się",
+    "siren_off": "Wyłącz syrenę",
+    "settings": "Ustawienia",
+    "preset": "Styl klawiatury",
+    "theme": "Motyw",
+    "auto": "Auto",
+    "dark": "Ciemny",
+    "light": "Jasny",
+    "key_size": "Rozmiar klawiszy",
+    "key_gap": "Odstęp klawiszy",
+    "digit_size": "Rozmiar cyfr",
+    "key_radius": "Zaokrąglenie klawiszy",
+    "colors": "Kolory",
+    "reset": "Resetuj",
+    "copy_yaml": "Kopiuj YAML",
+    "copied": "Skopiowano",
+    "close": "Zamknij",
+    "background": "Tło",
+    "key": "Klawisz",
+    "key_text": "Cyfry",
+    "accent": "Akcent",
+    "display": "Wyświetlacz",
+    "modes": "Tryby uzbrajania",
+    "clear": "Wyczyść",
+    "delete": "Usuń ostatnią cyfrę",
+    "show_name": "Pokaż nazwę karty",
+    "card_width": "Szerokość karty (0 = auto)",
+    "align": "Wyrównanie",
+    "align_left": "Do lewej",
+    "align_center": "Na środku",
+    "align_right": "Do prawej",
+    "layout": "Układ",
+    "layout_vertical": "Pionowy",
+    "layout_horizontal": "Poziomy (szeroki)",
+    "layout_auto": "Auto (wg szerokości)",
+    "fill": "Rozciągnij klawiaturę na całą szerokość",
+    "key_width": "Szerokość klawiszy",
+    "language": "Język karty",
+    "language_auto": "Auto (Home Assistant)",
+    "sec_basic": "Podstawy",
+    "sec_look": "Wygląd",
+    "sec_layout": "Układ i rozmiar",
+    "sec_behavior": "Zachowanie",
+    "entity": "Encja alarmu",
+    "siren_entity": "Encja syreny",
+    "name": "Nazwa",
+    "logo": "Logo",
+    "logo_url": "URL obrazu logo",
+    "logo_none": "Bez logo",
+    "logo_custom": "Własny obraz",
+    "panic_mode": "Przycisk paniki",
+    "panic_disarmed": "Tylko gdy rozbrojony",
+    "panic_always": "Zawsze",
+    "panic_never": "Nigdy",
+    "panic_hold_ms": "Czas przytrzymania paniki (ms)",
+    "settings_allow": "Zezwól na ustawienia w karcie (ikona koła zębatego)",
+    "code_fixed": "Stały kod (niezalecane)",
+    "max_width": "Maks. szerokość (0 = brak)",
+    "horizontal_min_width": "Poziomo od szerokości (px)",
+    "reset_look": "Resetuj wygląd",
+    "modes_hint": "Wyświetlane są tylko tryby obsługiwane przez encję.",
+    "siren_hint": "Opcjonalne. Z syreną przycisk paniki włącza ją i uruchamia też alarm, jeśli encja to obsługuje.",
+    "code_hint": "Kod jest zapisany w konfiguracji dashboardu jako zwykły tekst.",
+    "panic_action": "Akcja paniki",
+    "panic_action_auto": "Auto",
+    "panic_action_trigger": "Uruchom alarm",
+    "panic_action_siren": "Włącz syrenę",
+    "panic_action_both": "Syrena i alarm",
+    "none": "Brak"
   },
 };
 
@@ -159,6 +581,16 @@ const ICONS = {
 const STATE_ICON = { disarmed: "shield_check", armed_home: "shield_lock", armed_away: "shield_lock", armed_night: "shield_lock", armed_vacation: "shield_lock", armed_custom_bypass: "shield_lock", pending: "clock", arming: "clock", disarming: "clock", triggered: "bell_ring", unavailable: "minus_circle", unknown: "minus_circle" };
 const icon = (n, cls) => '<svg class="' + (cls || "ic") + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="' + ICONS[n] + '"/></svg>';
 
+/* Language: "auto" (or unset) follows Home Assistant, otherwise a code from I18N (en, sk, cs, de, pl). Missing keys fall back to English. */
+function resolveLang(choice, hass) {
+  let l = choice && choice !== "auto" ? choice : (hass && ((hass.locale && hass.locale.language) || hass.language)) || "en";
+  l = String(l).toLowerCase();
+  if (I18N[l]) return l;
+  l = l.slice(0, 2);
+  return I18N[l] ? l : "en";
+}
+function translate(lang, key) { return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key; }
+
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 class ZapnyAlarmCard extends HTMLElement {
@@ -179,7 +611,7 @@ class ZapnyAlarmCard extends HTMLElement {
     return { entity: e || "alarm_control_panel.home_alarm", preset: "zapny" };
   }
 
-  static getConfigElement() { return undefined; }
+  static async getConfigElement() { return document.createElement("zapny-alarm-card-editor"); }
 
   setConfig(config) {
     if (!config || !config.entity) throw new Error("zapny-alarm-card: 'entity' is required");
@@ -237,10 +669,8 @@ class ZapnyAlarmCard extends HTMLElement {
     if (u) return u;
     return (this._config.colors || {})[name] || null;
   }
-  _t(key) {
-    const lang = ((this._hass && this._hass.language) || "en").slice(0, 2);
-    return (I18N[this._config.language || lang] || I18N.en)[key] || I18N.en[key] || key;
-  }
+  _lang() { return resolveLang(this._opt("language") || this._config.language, this._hass); }
+  _t(key) { return translate(this._lang(), key); }
 
   /* ---------------- state ---------------- */
   get _entity() { return this._hass && this._hass.states[this._config.entity]; }
@@ -288,15 +718,36 @@ class ZapnyAlarmCard extends HTMLElement {
     this._code = "";
     this._updateDisplay();
   }
-  _panic() {
-    if (!this._hass) return;
+  /* panic_action: auto | trigger | siren | both. auto = trigger only; with siren_entity: both when the alarm supports alarm_trigger, else siren only. */
+  _panicActions() {
+    const a = this._config.panic_action || "auto";
     const siren = this._config.siren_entity;
-    if (siren) this._hass.callService("siren", "turn_on", { entity_id: siren });
-    else this._call("alarm_trigger", this._config.code ? { code: this._config.code } : {});
-    this._panicFlash = Date.now();
-    this._render();
-    setTimeout(() => { this._panicFlash = 0; this._render(); }, 2500);
+    const canTrigger = !!(this._supported() & TRIGGER_FEATURE);
+    if (a === "trigger") return { trigger: true, siren: false };
+    if (a === "siren") return { trigger: false, siren: !!siren };
+    if (a === "both") return { trigger: true, siren: !!siren };
+    return { trigger: siren ? canTrigger : true, siren: !!siren };
   }
+  _safeCall(domain, service, data) {
+    try {
+      const r = this._hass.callService(domain, service, data);
+      return Promise.resolve(r).then(() => true, (e) => { console.warn("zapny-alarm-card: " + domain + "." + service + " failed", e); return false; });
+    } catch (e) { console.warn("zapny-alarm-card: " + domain + "." + service + " failed", e); return Promise.resolve(false); }
+  }
+  async _panic() {
+    if (!this._hass) return;
+    const act = this._panicActions();
+    const jobs = [];
+    if (act.siren) jobs.push(this._safeCall("homeassistant", "turn_on", { entity_id: this._config.siren_entity }));
+    if (act.trigger) jobs.push(this._safeCall("alarm_control_panel", "alarm_trigger", { entity_id: this._config.entity, ...(this._config.code ? { code: this._config.code } : {}) }));
+    this._panicFlash = Date.now();
+    this._panicFailed = false;
+    this._render();
+    const res = await Promise.all(jobs);
+    if (res.length && res.every((x) => !x)) { this._panicFailed = true; this._panicFlash = 0; this._render(); }
+    setTimeout(() => { this._panicFlash = 0; this._panicFailed = false; this._render(); }, 2500);
+  }
+  _sirenOff() { if (this._hass && this._config.siren_entity) this._safeCall("homeassistant", "turn_off", { entity_id: this._config.siren_entity }); }
   _flashDisplay() {
     const d = this.shadowRoot.querySelector(".display");
     if (!d) return;
@@ -380,7 +831,11 @@ class ZapnyAlarmCard extends HTMLElement {
     const active = ARMED_STATES.includes(st);
     const settingsAllowed = this._config.settings !== false && disarmed;
     const showPanic = this._config.panic === "always" || (this._config.panic === "disarmed" && disarmed);
-    const canPanic = showPanic && (this._config.siren_entity || (this._supported() & TRIGGER_FEATURE) || !this._entity || this._supported() === 0);
+    const pa = this._panicActions();
+    /* Alarm entities without the TRIGGER feature (for example the Alarmo master entity) cannot be triggered, so the button needs a siren entity there. */
+    const canPanic = showPanic && (pa.siren || (pa.trigger && !!(this._supported() & TRIGGER_FEATURE)));
+    const sirenEnt = this._config.siren_entity && this._hass && this._hass.states[this._config.siren_entity];
+    const sirenOn = !!(sirenEnt && sirenEnt.state === "on" && disarmed && this._config.panic !== "never");
     const name = this._config.name || (this._entity && this._entity.attributes.friendly_name) || this._config.entity;
     const horiz = this._horizontal();
     const cls = ["wrap", horiz ? "horiz" : "vert", this._opt("fill") ? "fill" : "", "preset-" + this._presetKey, this._isDark ? "dark" : "light", "st-" + st,
@@ -391,8 +846,9 @@ class ZapnyAlarmCard extends HTMLElement {
     const disarmBtn = active ? '<button class="mode disarm" data-act="enter"><span>' + esc(this._t("disarm")) + "</span></button>" : "";
 
     const pad = p.layout === "dial" ? this._dialHtml() : this._gridHtml();
-    const panic = canPanic ? '<div class="panic ' + (this._panicFlash ? "sent" : "") + '"><button class="panic-btn" data-act="panic" aria-label="' + esc(this._t("panic") + ". " + this._t("panic_hold")) + '" style="--hold:' + this._config.panic_hold_ms + 'ms"><span class="fill"></span><span class="lbl">' +
-      (this._panicFlash ? esc(this._t("panic_sent")) : icon("bell_ring") + esc(this._t("panic"))) + '</span></button><small>' + esc(this._t("panic_hold")) + "</small></div>" : "";
+    const sirenBtn = sirenOn ? '<button class="mode siren-off" data-act="siren_off"><span>' + icon("bell_ring") + esc(this._t("siren_off")) + "</span></button>" : "";
+    const panic = (canPanic || sirenOn) ? '<div class="panic ' + (this._panicFlash ? "sent" : "") + (this._panicFailed ? " failed" : "") + '">' + sirenBtn + (!canPanic ? "" : '<button class="panic-btn" data-act="panic" aria-label="' + esc(this._t("panic") + ". " + this._t("panic_hold")) + '" style="--hold:' + this._config.panic_hold_ms + 'ms"><span class="fill"></span><span class="lbl">' +
+      (this._panicFailed ? esc(this._t("panic_failed")) : this._panicFlash ? esc(this._t("panic_sent")) : icon("bell_ring") + esc(this._t("panic"))) + '</span></button><small>' + esc(this._t("panic_hold")) + "</small>") + "</div>" : "";
 
     const displayHtml = '<div class="display"><span class="led"></span><div class="status" role="status" aria-live="polite">' + icon(STATE_ICON[st] || "minus_circle", "ic sico") + "<span>" + esc(this._t(st)) + '</span></div><div class="dots">' + this._dotsHtml() + "</div></div>";
     const settingsHtml = this._showSettings && settingsAllowed ? this._settingsHtml() : "";
@@ -483,6 +939,8 @@ class ZapnyAlarmCard extends HTMLElement {
   _settingsHtml() {
     const sl = (name, label, min, max) => { const v = name === "width" ? (typeof this._opt("width") === "number" ? this._opt("width") : 0) : name === "key_width" ? (typeof this._opt("key_width") === "number" ? this._opt("key_width") : this._num("key_size")) : this._num(name); return '<label class="row"><span>' + esc(label) + '</span><input type="range" data-set="' + name + '" min="' + min + '" max="' + max + '" value="' + v + '"><b>' + v + "</b></label>"; };
     const opts = Object.entries(PRESETS).map(([k, v]) => '<option value="' + k + '"' + (k === this._presetKey ? " selected" : "") + ">" + esc(v.label) + "</option>").join("");
+    const lgSel = this._opt("language") || "auto";
+    const langOpts = ["auto", ...Object.keys(I18N)].map((k) => '<option value="' + k + '"' + (k === lgSel ? " selected" : "") + ">" + esc(k === "auto" ? this._t("language_auto") : I18N[k]._name) + "</option>").join("");
     const th = this._opt("theme") || "auto";
     const themeOpts = ["auto", "dark", "light"].map((k) => '<option value="' + k + '"' + (k === th ? " selected" : "") + ">" + esc(this._t(k)) + "</option>").join("");
     const lg = this._opt("logo") || "none";
@@ -491,7 +949,8 @@ class ZapnyAlarmCard extends HTMLElement {
     const hexOf = (v) => (/^#[0-9a-f]{6}$/i.test(v) ? v : (v.match(/#[0-9a-f]{6}/i) || ["#888888"])[0]);
     const map = { background: pal.bg, key: pal.key, key_text: pal.fg, accent: pal.accent, display: pal.display };
     const colors = COLOR_KEYS.map((k) => '<label class="swatch" title="' + esc(this._t(k)) + '"><input type="color" data-color="' + k + '" value="' + (this._color(k) || hexOf(map[k])) + '"><small>' + esc(this._t(k)) + "</small></label>").join("");
-    return '<div class="settings"><div class="row"><span>' + esc(this._t("preset")) + '</span><select data-set="preset">' + opts + "</select></div>" +
+    return '<div class="settings"><div class="row"><span>' + esc(this._t("language")) + '</span><select data-set="language">' + langOpts + "</select></div>" +
+      '<div class="row"><span>' + esc(this._t("preset")) + '</span><select data-set="preset">' + opts + "</select></div>" +
       '<div class="row"><span>' + esc(this._t("theme")) + '</span><select data-set="theme">' + themeOpts + "</select></div>" +
       '<div class="row modesrow"><span>' + esc(this._t("modes")) + "</span><div>" + this._availModes().map((m) => '<label class="chk"><input type="checkbox" data-mode="' + m + '"' + (this._modes().includes(m) ? " checked" : "") + ">" + esc((this._preset.modeLabels && this._preset.modeLabels[m]) || this._t(m)) + "</label>").join("") + "</div></div>" +
       '<div class="row"><span>Logo</span><select data-set="logo">' + logoOpts + "</select></div>" +
@@ -508,6 +967,7 @@ class ZapnyAlarmCard extends HTMLElement {
 
   _yaml() {
     const lines = ["type: custom:zapny-alarm-card", "entity: " + this._config.entity, "preset: " + this._presetKey, "theme: " + (this._opt("theme") || "auto")];
+    if (this._opt("language") && this._opt("language") !== "auto") lines.push("language: " + this._opt("language"));
     if (this._opt("logo") && this._opt("logo") !== "none") lines.push("logo: " + this._opt("logo"));
     NUM_SETTINGS.forEach((n) => lines.push(n + ": " + this._num(n)));
     if (typeof this._opt("key_width") === "number") lines.push("key_width: " + this._opt("key_width"));
@@ -585,6 +1045,7 @@ class ZapnyAlarmCard extends HTMLElement {
     if (act === "key") this._press(el.dataset.k);
     else if (act === "arm") this._arm(el.dataset.mode);
     else if (act === "enter") this._disarm();
+    else if (act === "siren_off") this._sirenOff();
     else if (act === "settings") { this._showSettings = !this._showSettings; this._render(); }
     else if (act === "reset") { this._user = {}; this._saveUser(); this._render(); }
     else if (act === "yaml") {
@@ -690,6 +1151,9 @@ img.logo{width:auto;max-width:120px;object-fit:contain}
 .panic-btn.holding .fill{transform:scaleX(1);transition:transform var(--hold) linear}
 .panic-btn.holding{color:#fff}
 .panic-btn .lbl{position:relative}
+.panic.failed .panic-btn{border-color:var(--error-color,#db4437);color:var(--error-color,#db4437)}
+.siren-off{width:100%;border-color:var(--z-accent)}
+.siren-off .ic{margin-right:6px;vertical-align:middle}
 .panic.sent .panic-btn{background:#e0191b;color:#fff;animation:blink .3s 6}
 .settings{width:100%;background:rgba(127,127,127,.12);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px;font-size:13px}
 .settings .row{display:flex;align-items:center;gap:10px;justify-content:space-between}
@@ -740,7 +1204,223 @@ img.logo{width:auto;max-width:120px;object-fit:contain}
 .dialfn .key{width:calc(var(--z-key-w)*.8);height:calc(var(--z-key-size)*.6);border-radius:999px}
 `;
 
+/* ------------------------------------------------------------------ */
+/* Visual editor (Lovelace card editor)                                */
+/* ------------------------------------------------------------------ */
+const EDITOR_CSS = `
+:host{display:block;color:var(--primary-text-color)}
+*{box-sizing:border-box}
+details{border:1px solid var(--divider-color,rgba(127,127,127,.3));border-radius:12px;margin:0 0 12px;background:var(--card-background-color,transparent)}
+summary{cursor:pointer;padding:12px 14px;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details[open]>summary::before{transform:rotate(45deg)}
+.body{padding:4px 14px 14px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:12px;min-height:40px}
+.row>label,.row>.lbl{flex:0 0 42%;font-size:14px}
+.row>.ctl{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+select,input[type=text],input[type=number]{width:100%;min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid var(--divider-color,rgba(127,127,127,.4));background:var(--secondary-background-color,transparent);color:var(--primary-text-color);font:inherit}
+input[type=range]{flex:1;min-width:0;accent-color:var(--zapny-theme-accent,#FFB400)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--zapny-theme-accent,#FFB400)}
+input[type=color]{width:44px;height:36px;padding:0;border:1px solid var(--divider-color,rgba(127,127,127,.4));border-radius:8px;background:none;cursor:pointer}
+output{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.hint{font-size:12px;color:var(--secondary-text-color);margin:-6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px 14px}
+.chips label{display:flex;align-items:center;gap:6px;font-size:14px}
+.colors{display:flex;flex-wrap:wrap;gap:10px}
+.sw{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px}
+.sw button{font-size:11px}
+button{font:inherit;cursor:pointer;min-height:32px;padding:4px 10px;border-radius:8px;border:1px solid var(--divider-color,rgba(127,127,127,.4));background:transparent;color:var(--primary-text-color)}
+button:hover{border-color:var(--zapny-theme-accent,#FFB400)}
+:focus-visible{outline:2px solid #FFB400;outline-offset:2px}
+.actions{display:flex;justify-content:flex-end}
+[hidden]{display:none!important}
+@media (max-width:480px){.row{flex-direction:column;align-items:stretch;gap:4px}.row>label,.row>.lbl{flex:none}}
+`;
+
+class ZapnyAlarmCardEditor extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this._config = {};
+    this._hass = null;
+    this._sig = "";
+    this._last = "";
+  }
+
+  setConfig(config) {
+    const json = JSON.stringify(config || {});
+    if (json === this._last && this._built) return; /* our own change coming back: keep focus */
+    this._config = { ...(config || {}) };
+    this._render();
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    const sig = this._entities("alarm_control_panel").join("|") + "#" + this._entities("siren", "switch").join("|") + "#" + (hass && hass.language);
+    if (!this._built || sig !== this._sig) this._render();
+  }
+
+  get _lang() { return resolveLang("auto", this._hass); }
+  _t(k) { return translate(this._lang, k); }
+  _entities(...domains) {
+    const st = (this._hass && this._hass.states) || {};
+    return Object.keys(st).filter((id) => domains.includes(id.split(".")[0])).sort();
+  }
+  get _presetKey() { return PRESETS[this._config.preset] ? this._config.preset : "zapny"; }
+  _def(name) {
+    const d = PRESETS[this._presetKey].defaults;
+    if (name === "key_width") return typeof this._config.key_size === "number" ? this._config.key_size : d.key_size;
+    return d[name];
+  }
+  _val(name) { return typeof this._config[name] === "number" ? this._config[name] : this._def(name); }
+  _supportedModes() {
+    const e = this._hass && this._hass.states && this._hass.states[this._config.entity];
+    const sf = e ? e.attributes.supported_features || 0 : 0;
+    return MODE_ORDER.filter((m) => !e || sf === 0 || sf & MODE_FEATURE[m]);
+  }
+  _modesOn() {
+    const avail = this._supportedModes();
+    const sel = this._config.modes || this._config.states;
+    return Array.isArray(sel) ? sel.filter((m) => avail.includes(m)) : avail;
+  }
+
+  _sel(key, options, current, attrs) {
+    return '<select data-k="' + key + '" data-t="str"' + (attrs || "") + ">" + options.map(([v, l]) => '<option value="' + esc(v) + '"' + (String(v) === String(current) ? " selected" : "") + ">" + esc(l) + "</option>").join("") + "</select>";
+  }
+  _row(label, ctl, id) { return '<div class="row"><label' + (id ? ' for="' + id + '"' : "") + ">" + esc(label) + '</label><div class="ctl">' + ctl + "</div></div>"; }
+  _slider(key, min, max, step) {
+    const v = key === "width" || key === "max_width" ? (typeof this._config[key] === "number" ? this._config[key] : 0) : this._val(key);
+    return this._row(this._t(key === "card_width" ? "card_width" : key), '<input type="range" id="f_' + key + '" data-k="' + key + '" data-t="num" min="' + min + '" max="' + max + '" step="' + (step || 1) + '" value="' + v + '"><output>' + (v === 0 && (key === "width" || key === "max_width") ? "auto" : v) + "</output>", "f_" + key);
+  }
+
+  _render() {
+    if (!this.shadowRoot) return;
+    const c = this._config;
+    const t = (k) => this._t(k);
+    const alarms = this._entities("alarm_control_panel");
+    if (c.entity && !alarms.includes(c.entity)) alarms.unshift(c.entity);
+    const sirens = this._entities("siren", "switch");
+    if (c.siren_entity && !sirens.includes(c.siren_entity)) sirens.unshift(c.siren_entity);
+    const fname = (id) => ((this._hass && this._hass.states && this._hass.states[id] && this._hass.states[id].attributes.friendly_name) || id);
+    const ent = (id) => [id, fname(id) === id ? id : fname(id) + " (" + id + ")"];
+    const pal = (() => { const p = PRESETS[this._presetKey]; const x = p.ha ? p.ha(true) : p.dark; const hex = (v) => (/^#[0-9a-f]{6}$/i.test(v) ? v : (String(v).match(/#[0-9a-f]{6}/i) || ["#888888"])[0]); return { background: hex(x.bg), key: hex(x.key), key_text: hex(x.fg), accent: hex(x.accent), display: hex(x.display) }; })();
+    const colors = COLOR_KEYS.map((k) => '<div class="sw"><input type="color" aria-label="' + esc(t(k)) + '" data-k="colors.' + k + '" data-t="color" value="' + ((c.colors && c.colors[k]) || pal[k]) + '"><span>' + esc(t(k)) + '</span>' + ((c.colors && c.colors[k]) ? '<button type="button" data-clear="' + k + '" aria-label="' + esc(t("reset") + " " + t(k)) + '">×</button>' : "") + "</div>").join("");
+    const modes = this._supportedModes();
+    const on = this._modesOn();
+    const logoOpts = [["none", t("logo_none")], ...Object.keys(LOGOS).map((k) => [k, LOGOS[k].label]), ["custom", t("logo_custom")]];
+    const logoSel = c.logo || "none";
+    const layout = c.layout || "vertical";
+    const langOpts = [["auto", t("language_auto")], ...Object.keys(I18N).map((k) => [k, I18N[k]._name])];
+    const presetOpts = Object.entries(PRESETS).map(([k, v]) => [k, v.label]);
+
+    const basic = this._row(t("entity"), this._sel("entity", [["", "—"], ...alarms.map(ent)], c.entity || "")) +
+      this._row(t("name"), '<input type="text" data-k="name" data-t="text" value="' + esc(c.name || "") + '">') +
+      this._row(t("show_name"), '<input type="checkbox" data-k="show_name" data-t="boolfalse"' + (c.show_name === false ? "" : " checked") + ">") +
+      this._row(t("language"), this._sel("language", langOpts, c.language || "auto")) +
+      this._row(t("logo"), this._sel("logo", logoOpts, logoSel)) +
+      '<div data-show="logo_url"' + (logoSel === "custom" ? "" : " hidden") + ">" + this._row(t("logo_url"), '<input type="text" data-k="logo_url" data-t="text" placeholder="/local/logo.svg" value="' + esc(c.logo_url || "") + '">') + "</div>";
+    const modesHtml = this._row(t("modes"), '<div class="chips">' + modes.map((m) => '<label><input type="checkbox" data-mode="' + m + '"' + (on.includes(m) ? " checked" : "") + ">" + esc((PRESETS[this._presetKey].modeLabels && PRESETS[this._presetKey].modeLabels[m]) || t(m)) + "</label>").join("") + "</div>") + '<p class="hint">' + esc(t("modes_hint")) + "</p>";
+    const look = this._row(t("preset"), this._sel("preset", presetOpts, this._presetKey, ' data-reset="1"')) +
+      this._row(t("theme"), this._sel("theme", [["auto", t("auto")], ["dark", t("dark")], ["light", t("light")]], c.theme || "auto")) +
+      this._slider("key_size", 44, 110) + this._slider("key_width", 44, 240) + this._slider("key_gap", 0, 30) + this._slider("digit_size", 12, 48) + this._slider("key_radius", 0, 50) +
+      '<div class="row"><span class="lbl">' + esc(t("colors")) + '</span><div class="ctl colors">' + colors + "</div></div>" +
+      '<div class="actions"><button type="button" data-act="reset_look">' + esc(t("reset_look")) + "</button></div>";
+    const layoutHtml = this._row(t("layout"), this._sel("layout", [["vertical", t("layout_vertical")], ["horizontal", t("layout_horizontal")], ["auto", t("layout_auto")]], layout)) +
+      '<div data-show="hmin"' + (layout === "auto" ? "" : " hidden") + ">" + this._row(t("horizontal_min_width"), '<input type="number" data-k="horizontal_min_width" data-t="numopt" min="200" max="2000" step="10" placeholder="520" value="' + (typeof c.horizontal_min_width === "number" ? c.horizontal_min_width : "") + '">') + "</div>" +
+      this._row(t("fill"), '<input type="checkbox" data-k="fill" data-t="booltrue"' + (c.fill ? " checked" : "") + ">") +
+      this._slider("width", 0, 1200, 10) + this._slider("max_width", 0, 1400, 10) +
+      this._row(t("align"), this._sel("align", [["center", t("align_center")], ["left", t("align_left")], ["right", t("align_right")]], c.align || "center"));
+    const behavior = this._row(t("panic_mode"), this._sel("panic", [["disarmed", t("panic_disarmed")], ["always", t("panic_always")], ["never", t("panic_never")]], c.panic || "disarmed")) +
+      this._row(t("siren_entity"), this._sel("siren_entity", [["", t("none")], ...sirens.map(ent)], c.siren_entity || "")) + '<p class="hint">' + esc(t("siren_hint")) + "</p>" +
+      this._row(t("panic_action"), this._sel("panic_action", [["auto", t("panic_action_auto")], ["trigger", t("panic_action_trigger")], ["siren", t("panic_action_siren")], ["both", t("panic_action_both")]], c.panic_action || "auto")) +
+      this._row(t("panic_hold_ms"), '<input type="number" data-k="panic_hold_ms" data-t="numopt" min="300" max="5000" step="100" placeholder="1200" value="' + (typeof c.panic_hold_ms === "number" ? c.panic_hold_ms : "") + '">') +
+      this._row(t("settings_allow"), '<input type="checkbox" data-k="settings" data-t="boolfalse"' + (c.settings === false ? "" : " checked") + ">") +
+      this._row(t("code_fixed"), '<input type="text" data-k="code" data-t="text" autocomplete="off" value="' + esc(c.code || "") + '">') + '<p class="hint">' + esc(t("code_hint")) + "</p>";
+
+    this._sig = this._entities("alarm_control_panel").join("|") + "#" + this._entities("siren", "switch").join("|") + "#" + (this._hass && this._hass.language);
+    const sec = (id, title, body, open) => '<details data-sec="' + id + '"' + (open ? " open" : "") + "><summary>" + esc(title) + '</summary><div class="body">' + body + "</div></details>";
+    const openSecs = this._openSecs || { basic: true };
+    this.shadowRoot.innerHTML = "<style>" + EDITOR_CSS + "</style>" +
+      sec("basic", t("sec_basic"), basic + modesHtml, openSecs.basic) + sec("look", t("sec_look"), look, openSecs.look) +
+      sec("layout", t("sec_layout"), layoutHtml, openSecs.layout) + sec("behavior", t("sec_behavior"), behavior, openSecs.behavior);
+    this._built = true;
+    this._bind();
+  }
+
+  _bind() {
+    const r = this.shadowRoot;
+    r.querySelectorAll("details").forEach((d) => d.addEventListener("toggle", () => { this._openSecs = { ...(this._openSecs || {}), [d.dataset.sec]: d.open }; }));
+    r.querySelectorAll("[data-k]").forEach((el) => {
+      const evt = el.type === "range" || el.type === "color" || el.type === "text" || el.type === "number" ? "input" : "change";
+      el.addEventListener(evt, () => this._onField(el));
+      if (evt === "input" && (el.type === "color")) el.addEventListener("change", () => this._onField(el));
+    });
+    r.querySelectorAll("[data-mode]").forEach((el) => el.addEventListener("change", () => {
+      const on = [...r.querySelectorAll("[data-mode]")].filter((x) => x.checked).map((x) => x.dataset.mode);
+      const all = this._supportedModes();
+      const next = { ...this._config };
+      if (on.length === all.length) { delete next.modes; delete next.states; } else { next.modes = all.filter((m) => on.includes(m)); delete next.states; }
+      this._emit(next, false);
+    }));
+    r.querySelectorAll("[data-clear]").forEach((el) => el.addEventListener("click", () => {
+      const colors = { ...(this._config.colors || {}) };
+      delete colors[el.dataset.clear];
+      const next = { ...this._config, colors };
+      if (!Object.keys(colors).length) delete next.colors;
+      this._emit(next, true);
+    }));
+    const reset = r.querySelector('[data-act="reset_look"]');
+    if (reset) reset.addEventListener("click", () => {
+      const next = { ...this._config };
+      ["key_size", "key_width", "key_gap", "digit_size", "key_radius", "colors"].forEach((k) => delete next[k]);
+      this._emit(next, true);
+    });
+  }
+
+  _onField(el) {
+    const k = el.dataset.k, type = el.dataset.t;
+    const next = { ...this._config };
+    let v;
+    if (type === "num") {
+      v = Number(el.value);
+      const out = el.parentElement.querySelector("output");
+      const zeroIsAuto = k === "width" || k === "max_width";
+      if (out) out.textContent = zeroIsAuto && v === 0 ? "auto" : String(v);
+      if (zeroIsAuto && v === 0) v = undefined;
+    } else if (type === "numopt") { v = el.value === "" ? undefined : Number(el.value); }
+    else if (type === "text") { v = el.value.trim() === "" ? undefined : el.value; }
+    else if (type === "boolfalse") v = el.checked ? undefined : false;
+    else if (type === "booltrue") v = el.checked ? true : undefined;
+    else if (type === "color") {
+      const name = k.split(".")[1];
+      next.colors = { ...(next.colors || {}), [name]: el.value };
+      this._emit(next, false);
+      return;
+    } else {
+      v = el.value;
+      if (v === "" || (k === "language" && v === "auto") || (k === "theme" && v === "auto") || (k === "layout" && v === "vertical") || (k === "align" && v === "center") ||
+        (k === "panic" && v === "disarmed") || (k === "panic_action" && v === "auto") || (k === "logo" && v === "none")) v = undefined;
+      if (k === "preset" && v === "zapny") v = undefined;
+    }
+    if (v === undefined) delete next[k]; else next[k] = v;
+    if (k === "preset") ["key_size", "key_width", "key_gap", "digit_size", "key_radius", "colors"].forEach((x) => delete next[x]);
+    /* conditional rows */
+    if (k === "logo") { const row = this.shadowRoot.querySelector('[data-show="logo_url"]'); if (row) row.hidden = v !== "custom"; }
+    if (k === "layout") { const row = this.shadowRoot.querySelector('[data-show="hmin"]'); if (row) row.hidden = v !== "auto"; }
+    this._emit(next, k === "preset" || k === "entity");
+  }
+
+  _emit(config, rerender) {
+    this._config = config;
+    this._last = JSON.stringify(config);
+    this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));
+    if (rerender) this._render();
+  }
+}
+
 customElements.define("zapny-alarm-card", ZapnyAlarmCard);
+customElements.define("zapny-alarm-card-editor", ZapnyAlarmCardEditor);
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: "zapny-alarm-card",
@@ -749,4 +1429,5 @@ window.customCards.push({
   preview: false,
 });
 window.ZAPNY_ALARM_PRESETS = PRESETS;
+window.ZAPNY_ALARM_I18N = I18N;
 console.info("%c ZAPNY ALARM CARD %c v" + CARD_VERSION, "color:#0F1B2D;background:#FFB400;font-weight:700", "color:#14B8A6");

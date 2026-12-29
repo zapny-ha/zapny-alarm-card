@@ -35,7 +35,12 @@ Without HACS, copy `dist/zapny-alarm-card.js` to `/config/www/` and add `/local/
 
 ## Options
 
-Every look option can also be changed in the card itself with the gear icon, but only while the alarm is disarmed. Those changes are saved in the browser; **Copy YAML** exports them.
+All options are in the visual editor (**Edit card**), no YAML needed. Look options can also be changed in the card itself with the gear icon, but only while the alarm is disarmed; those changes are saved in the browser and **Copy YAML** exports them.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/editor-light.png">
+  <img src="docs/screenshots/editor-dark.png" width="700" alt="The visual editor next to the card">
+</picture>
 
 | Option | Default | Description |
 |---|---|---|
@@ -60,9 +65,10 @@ Every look option can also be changed in the card itself with the gear icon, but
 | `colors` | | `background`, `key`, `key_text`, `accent`, `display` (any CSS colour). |
 | `panic` | `disarmed` | When to show the panic button: `disarmed`, `always` or `never`. |
 | `panic_hold_ms` | `1200` | How long to hold the panic button. |
-| `siren_entity` | | A `siren.*` entity to turn on with the panic button. Otherwise `alarm_control_panel.alarm_trigger` is called. |
+| `siren_entity` | | A `siren.*` or `switch.*` entity the panic button turns on (see [Panic button](#panic-button-and-siren)). |
+| `panic_action` | `auto` | `auto`, `trigger` (alarm_trigger), `siren` or `both`. |
 | `settings` | `true` | Allow the in-card settings (gear icon) while the alarm is disarmed. |
-| `language` | HA language | `en`, `sk` or `cs`. |
+| `language` | `auto` | Card language: `auto` (follows Home Assistant), `en`, `sk`, `cs`, `de`, `pl`. Missing texts fall back to English. |
 | `code` | | Fixed code sent with each command. Not recommended, it is visible in the dashboard config. |
 
 Example:
@@ -78,6 +84,27 @@ width: 600
 ```
 
 Arm buttons follow what the alarm entity reports in `supported_features`, so an alarm without a night mode never shows one.
+
+## Panic button and siren
+
+The panic button must be held for `panic_hold_ms` (1.2 s by default) and is shown while the alarm is disarmed (`panic: always` shows it in every state). What it does:
+
+- **Without `siren_entity`** it calls `alarm_control_panel.alarm_trigger` on the alarm entity. The button is shown only when the entity reports the `TRIGGER` feature; otherwise there is nothing to call.
+- **With `siren_entity`** (a `siren.*` or `switch.*` entity) it turns the siren on with `homeassistant.turn_on`, and also calls `alarm_trigger` when the alarm entity supports it. Use `panic_action` to choose: `siren` (siren only), `trigger` (alarm only) or `both`.
+- While the siren entity is on and the alarm is disarmed, a **Siren off** button appears. The card cannot know when to stop a siren it switched on directly, so give the siren a duration or an automation that turns it off.
+- If every call fails (for example the entity does not support `alarm_trigger`), the button says "Panic failed" and the error is in the browser console.
+
+**Alarmo** (checked in the Alarmo source): area entities support `alarm_trigger`; it triggers immediately, skips the entry delay, ignores the code and works while disarmed too (the trigger time is the longest one of the enabled modes, or until you disarm when it is 0). Alarmo itself does not own a siren: the siren sounds only if you set an action for the trigger event in Alarmo, or you set `siren_entity` here. The Alarmo master entity reports no features, so `alarm_trigger` is not available on it; point the card at an area entity.
+
+**Home Assistant manual alarm**: `alarm_trigger` needs the code unless `code_trigger_required: false` is set (from the Home Assistant docs, not tested here). Either set that, or use a `siren_entity`, or set `code` on the card (not recommended).
+
+**Konnected**: unverified. As far as I know Konnected itself does not provide the `alarm_control_panel` entity (Alarmo or the manual alarm does) and its siren output is a `switch.*` entity, which `siren_entity` accepts. Please check with your setup.
+
+## Languages
+
+`language: auto` follows the Home Assistant language. Set `language: sk` (or `en`, `cs`, `de`, `pl`) to force one; the gear icon in the card and the visual editor offer the same choice. The visual editor itself always follows the Home Assistant language. Czech, German and Polish are first drafts and may need a native check.
+
+To add a language, copy the `EN` block in `tools/i18n_source.py`, translate the values, add it to `LANGS` and run `python3 tools/build_i18n.py`; `npm test` checks that every language has all keys. A browser-side shortcut also works: `window.ZAPNY_ALARM_I18N.xx = {_name: "...", ...}` before the card loads (missing keys fall back to English).
 
 ## Look
 
