@@ -28,6 +28,7 @@ Copy `dist/zapny-alarm-card.js` to `/config/www/` and add it as a dashboard reso
 type: custom:zapny-alarm-card
 entity: alarm_control_panel.home_alarm
 name: Home alarm            # optional
+show_name: true             # false hides the card title (logo stays)
 preset: jablotron           # default | jablotron | inim | ring | lcd | retro_dial
 theme: auto                 # auto | dark | light
 key_size: 62                # px

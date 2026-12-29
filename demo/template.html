@@ -55,6 +55,7 @@ pre{white-space:pre-wrap;font-size:12px;margin:0}
    <div class="row"><span>Téma</span><select id="theme"><option value="dark">Tmavá</option><option value="light">Svetlá</option><option value="auto">Auto</option></select></div>
    <div class="row"><span>Šírka bunky dashboardu (panel mód)</span><input type="range" id="card_w" min="300" max="1100" value="420"><b></b></div>
    <div class="row"><span>Šírka karty (0 = auto)</span><input type="range" id="width" min="0" max="1100" value="0"><b></b></div>
+   <div class="row"><span>Zobraziť názov karty</span><input type="checkbox" id="show_name" checked></div>
    <div class="row"><span>Zarovnanie karty</span><select id="align"><option value="center">Na stred</option><option value="left">Vľavo</option><option value="right">Vpravo</option></select></div>
    <div class="row"><span>Rozloženie</span><select id="layout"><option value="vertical">Zvislé</option><option value="horizontal">Vodorovné (na šírku)</option><option value="auto">Auto (podľa šírky karty)</option></select></div>
    <div class="row"><span>Roztiahnuť klávesnicu</span><input type="checkbox" id="fill"></div>
@@ -132,6 +133,7 @@ function rebuild(){
 function yaml(){
   const dev=MODES.filter(m=>mock.features&m[2]).map(m=>m[0]);
   const L=["type: custom:zapny-alarm-card","entity: alarm_control_panel.domaci_alarm","name: "+cfg.name,"preset: "+cfg.preset,"theme: "+cfg.theme];
+  if(cfg.show_name===false)L.push("show_name: false");
   if(cfg.align&&cfg.align!=="center")L.push("align: "+cfg.align);
   if(cfg.layout&&cfg.layout!=="vertical")L.push("layout: "+cfg.layout);
   if(cfg.fill)L.push("fill: true");
@@ -145,7 +147,7 @@ const ps=$("#preset");Object.entries(PRESETS).forEach(([k,v])=>ps.add(new Option
 function syncUI(){
   ps.value=cfg.preset;$("#theme").value=cfg.theme;$("#logo").value=cfg.logo;$("#logoUrlRow").style.display=cfg.logo==="custom"?"flex":"none";
   KEYS.forEach(k=>{const i=$("#"+k);i.value=cfg[k]!=null?cfg[k]:(k==="width"?0:k==="key_width"?(cfg.key_size!=null?cfg.key_size:PRESETS[cfg.preset].defaults.key_size):PRESETS[cfg.preset].defaults[k]);i.nextElementSibling.textContent=i.value;});
-  $("#align").value=cfg.align||"center";$("#layout").value=cfg.layout||"vertical";$("#fill").checked=!!cfg.fill;$("#card_w").value=cardW;$("#card_w").nextElementSibling.textContent=cardW+"px";
+  $("#align").value=cfg.align||"center";$("#show_name").checked=cfg.show_name!==false;$("#layout").value=cfg.layout||"vertical";$("#fill").checked=!!cfg.fill;$("#card_w").value=cardW;$("#card_w").nextElementSibling.textContent=cardW+"px";
   const pal=(cfg.theme==="light"?PRESETS[cfg.preset].light:PRESETS[cfg.preset].dark);
   const map={background:pal.bg,key:pal.key,key_text:pal.fg,accent:pal.accent,display:pal.display};
   const names={background:"Pozadie",key:"Kláves",key_text:"Číslice",accent:"Akcent",display:"Displej"};
@@ -163,6 +165,7 @@ function syncUI(){
 ps.onchange=()=>{cfg.preset=ps.value;KEYS.forEach(k=>delete cfg[k]);cfg.colors={};syncUI();rebuild();};
 $("#theme").onchange=e=>{cfg.theme=e.target.value;syncUI();rebuild();};
 KEYS.forEach(k=>{$("#"+k).oninput=e=>{cfg[k]=Number(e.target.value);e.target.nextElementSibling.textContent=(k==="width"&&!cfg[k])?"auto":e.target.value;rebuild();$("#yaml").textContent=yaml();};});
+$("#show_name").onchange=e=>{cfg.show_name=e.target.checked;rebuild();};
 $("#align").onchange=e=>{cfg.align=e.target.value;rebuild();};
 $("#layout").onchange=e=>{cfg.layout=e.target.value;if(cfg.layout==="horizontal"&&cardW<560){cardW=720;}rebuild();syncUI();};
 $("#fill").onchange=e=>{cfg.fill=e.target.checked;rebuild();};
