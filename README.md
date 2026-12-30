@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-orange.svg" alt="HACS Custom"></a>
+  <a href="https://www.home-assistant.io/integrations/marketplace/"><img src="https://img.shields.io/badge/Marketplace-Custom-orange.svg" alt="Marketplace: custom repository"></a>
   <a href="https://github.com/zapny-ha/zapny-alarm-card/releases"><img src="https://img.shields.io/github/v/release/zapny-ha/zapny-alarm-card" alt="Release"></a>
 </p>
 
@@ -27,11 +27,13 @@
 
 Requires Home Assistant 2025.7 or newer.
 
-1. In HACS, open the menu, choose **Custom repositories** and add `https://github.com/zapny-ha/zapny-alarm-card` as a **Dashboard**.
+1. Go to **Settings → Marketplace**, select **Add from link** and enter `https://github.com/zapny-ha/zapny-alarm-card`.
 2. Install **Zapny Alarm Card** and reload the browser.
 3. Edit a dashboard, choose **Add card** and use `type: custom:zapny-alarm-card`.
 
-Without HACS, copy `dist/zapny-alarm-card.js` to `/config/www/` and add `/local/zapny-alarm-card.js` as a JavaScript module resource.
+On Home Assistant 2026.10 or older, add the same link in HACS under **Custom repositories**, type **Dashboard**.
+
+To install by hand, copy `dist/zapny-alarm-card.js` to `/config/www/` and add `/local/zapny-alarm-card.js` as a JavaScript module resource.
 
 ## Options
 

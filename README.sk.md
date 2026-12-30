@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-orange.svg" alt="HACS Custom"></a>
+  <a href="https://www.home-assistant.io/integrations/marketplace/"><img src="https://img.shields.io/badge/Marketplace-Custom-orange.svg" alt="Marketplace: custom repository"></a>
   <a href="https://github.com/zapny-ha/zapny-alarm-card/releases"><img src="https://img.shields.io/github/v/release/zapny-ha/zapny-alarm-card" alt="Release"></a>
 </p>
 
@@ -27,11 +27,13 @@
 
 Vyžaduje Home Assistant 2025.7 alebo novší.
 
-1. V HACS otvor menu, vyber **Vlastné repozitáre** a pridaj `https://github.com/zapny-ha/zapny-alarm-card` ako **Dashboard**.
+1. Otvor **Nastavenia → Marketplace**, vyber **Pridať z odkazu** a vlož `https://github.com/zapny-ha/zapny-alarm-card`.
 2. Nainštaluj **Zapny Alarm Card** a obnov stránku v prehliadači.
 3. Uprav dashboard, vyber **Pridať kartu** a použi `type: custom:zapny-alarm-card`.
 
-Bez HACS skopíruj `dist/zapny-alarm-card.js` do `/config/www/` a pridaj `/local/zapny-alarm-card.js` ako zdroj typu JavaScript module.
+V Home Assistante 2026.10 a staršom pridaj ten istý odkaz v HACS cez **Vlastné repozitáre**, typ **Dashboard**.
+
+Pri ručnej inštalácii skopíruj `dist/zapny-alarm-card.js` do `/config/www/` a pridaj `/local/zapny-alarm-card.js` ako zdroj typu JavaScript module.
 
 ## Konfigurácia
 
